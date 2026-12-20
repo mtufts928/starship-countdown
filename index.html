@@ -117,14 +117,13 @@
     <p id="plain">Loading the latest weather odds…</p>
 
     <hr class="rule" />
-    <h2>How the weather chance has changed today</h2>
-    <p class="when">Each bar is one hour. Read the number on the bar. A taller bar means a better chance. The bright blue bar is the latest. The chart is zoomed in, so the top line is 25%, not 100%.</p>
+    <h2>Weather chance today, plus the forecast</h2>
+    <p class="when">Each bar is one hour. Read the number on the bar. A taller bar means a better chance. Blue bars are earlier readings of the chance that the weather will be good at launch. The bright blue bar is the latest reading. Gold bars are the forecast for the hours still ahead. The outlined gold bar is the 3:00 PM launch hour. The chart is zoomed in, so the top line is 25%, not 100%.</p>
     <svg id="chart" viewBox="0 0 720 280" role="img" aria-label="Bars showing the weather launch chance through today"></svg>
     <hr class="rule" />
     <h2>Forecast for the launch</h2>
     <p id="forecastText">Loading the forecast…</p>
-    <p class="when">The big number above is the chance right now that the weather will be good at 3:00 PM. The list below is the expected chance during each hour still ahead. The gold row is the 3:00 PM launch hour. A forecast can change.</p>
-    <ul class="hourlist" id="forecastHours"></ul>
+    <p class="when">The gold bars on the chart above are these forecast percentages. A forecast can change.</p>
     <p id="status"></p>
 
     <footer>
@@ -178,8 +177,25 @@
       return Array.from(buckets.values());
     }
 
+    let curve = [];
+
+    function hourKey(ms) {
+      return new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "2-digit", hour12: false }).format(new Date(ms));
+    }
+
     function draw() {
-      const rows = hourlyToday();
+      const past = hourlyToday().map((r) => ({ t: r.t, pct: Math.max(0, r.pOpen * 100), kind: "past" }));
+      const lastPastHour = past.length ? Number(hourKey(past[past.length - 1].t)) : -1;
+      const future = [];
+      for (const p of curve) {
+        if (!isToday(p.t)) continue;
+        const hr = Number(hourKey(p.t));
+        if (hr <= lastPastHour) continue;
+        if (p.t > CLOSE + 30 * 60 * 1000) continue;
+        future.push({ t: p.t, pct: Math.max(0, p.p * 100), kind: Math.abs(p.t - OPEN) < 5 * 60 * 1000 ? "launch" : "forecast" });
+      }
+      if (past.length) past[past.length - 1].kind = "latest";
+      const rows = past.concat(future);
       const svg = document.getElementById("chart");
       const W = 720, H = 280;
       const left = 42, right = 10, top = 16, bottom = 36;
@@ -196,14 +212,19 @@
         out += `<text x="${left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#777" font-size="12">${v}%</text>`;
       }
       rows.forEach((r, i) => {
-        const pct = Math.max(0, r.pOpen * 100);
+        const pct = r.pct;
         const h = (Math.min(pct, ceil) / ceil) * plotH;
         const x = left + i * (barW + gap);
         const y = top + plotH - h;
-        const last = i === rows.length - 1;
-        out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" fill="${last ? "#4db3e6" : "#3d5f78"}" />`;
-        out += `<text x="${(x + barW / 2).toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" fill="${last ? "#bfe6fb" : "#9bb4c6"}" font-size="11">${Math.round(pct)}%</text>`;
-        out += `<text x="${(x + barW / 2).toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="#888" font-size="12">${ctHour(r.t).replace(" ", "")}</text>`;
+        let fill = "#3d5f78";
+        let label = "#9bb4c6";
+        let stroke = "none";
+        if (r.kind === "latest") { fill = "#4db3e6"; label = "#bfe6fb"; }
+        if (r.kind === "forecast" || r.kind === "launch") { fill = "#c9962e"; label = "#f0d48a"; }
+        if (r.kind === "launch") { fill = "#f0b429"; stroke = "#fff4cc"; }
+        out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="${r.kind === "launch" ? 2 : 0}" />`;
+        out += `<text x="${(x + barW / 2).toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" fill="${label}" font-size="10">${Math.round(pct)}%</text>`;
+        out += `<text x="${(x + barW / 2).toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="${r.kind === "launch" ? "#f0b429" : "#888"}" font-size="10">${ctHour(r.t).replace(" ", "")}</text>`;
       });
       svg.innerHTML = out;
     }
@@ -252,20 +273,7 @@
       const start = now - 60 * 60 * 1000;
       const end = CLOSE + 30 * 60 * 1000;
       const rows = curve.filter((p) => p.t >= start && p.t <= end);
-      const list = document.getElementById("forecastHours");
-      list.innerHTML = "";
-      for (const p of rows) {
-        const li = document.createElement("li");
-        const launchHour = Math.abs(p.t - OPEN) < 5 * 60 * 1000;
-        if (launchHour) li.className = "launch";
-        const left = document.createElement("span");
-        left.textContent = ctHour(p.t) + (launchHour ? "  · launch hour" : "");
-        const right = document.createElement("span");
-        right.textContent = Math.round(p.p * 100) + "%";
-        li.appendChild(left);
-        li.appendChild(right);
-        list.appendChild(li);
-      }
+      void rows;
     }
 
     async function load() {
@@ -278,6 +286,7 @@
         const latest = await a.json();
         const hist = await b.json();
         points = hist.points || [];
+        curve = (latest.charts && latest.charts.goCurve) || [];
         const pct = Math.round(latest.go.pOpen * 100);
         document.getElementById("pOpen").textContent = pct + "%";
         const t = trendWords();
