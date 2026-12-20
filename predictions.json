@@ -20,10 +20,10 @@
     "stageSepPAny": 0.1766,
     "rangeLow": 18,
     "rangeHigh": 45,
-    "stageSepGeneratedAtMs": 1797797052475,
+    "stageSepGeneratedAtMs": 1797797652599,
     "note": "A prediction for fun, not an official forecast. Starship has too few past attempts, so Florida Falcon launch history is used as the stand-in."
   },
-  "updatedAt": "2026-12-20T14:05:22-06:00",
+  "updatedAt": "2026-12-20T14:15:09-06:00",
   "history": [
     {
       "t": 1797278428626,
@@ -5225,6 +5225,14 @@
     },
     {
       "t": 1797797052475,
+      "percent": 34,
+      "proxyPercent": 51,
+      "spacex": 45,
+      "stageSepPOpen": 0.079,
+      "stageSepPAny": 0.1766
+    },
+    {
+      "t": 1797797652599,
       "percent": 34,
       "proxyPercent": 51,
       "spacex": 45,
