@@ -750,7 +750,7 @@
       if (low == null || high == null) {
         rangeEl.textContent = "";
       } else {
-        rangeEl.textContent = "Range: " + low + "% to " + high + "%. The low end is the weather model's chance of a good hour in the window. The high end is SpaceX.";
+        rangeEl.textContent = "Range: weather model " + low + "%, SpaceX " + high + "%.";
       }
       const mt = mikeTrend(preds);
       const mikeTrendEl = document.getElementById("mikeTrend");
