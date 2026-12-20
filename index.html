@@ -8,164 +8,211 @@
   <style>
     :root { color-scheme: dark; }
     * { box-sizing: border-box; }
-    html, body { margin: 0; background: #000; color: #f4f4f4; }
+    html, body { margin: 0; background: #05070a; color: #f4f7fa; }
     body {
-      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
       min-height: 100vh;
-      padding: 22px 16px 40px;
+      padding: 28px 16px 48px;
     }
     main { max-width: 760px; margin: 0 auto; }
+    .hero { text-align: center; padding: 8px 4px 8px; }
     .kicker {
       margin: 0;
-      color: #7eb6d9;
+      color: #9eb6c6;
       font-size: 0.72rem;
       letter-spacing: 0.28em;
       text-transform: uppercase;
     }
     h1 {
-      margin: 8px 0 0;
-      font-size: clamp(1.6rem, 7vw, 2.4rem);
+      margin: 10px 0 0;
+      font-size: clamp(1.5rem, 6vw, 2.1rem);
       font-weight: 500;
-      letter-spacing: 0.16em;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
     }
-    .rule { height: 1px; background: linear-gradient(90deg, #3d8fbf, #2a2a2a 70%); margin: 18px 0; border: 0; }
     .label {
-      margin: 0;
-      color: #8d8d8d;
+      margin: 28px 0 0;
+      color: #9aa7b2;
       font-size: 0.72rem;
       letter-spacing: 0.22em;
       text-transform: uppercase;
     }
     #countdown {
-      margin: 6px 0 0;
-      color: #e8f4ff;
+      margin: 8px 0 0;
+      color: #f4f8fb;
       font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
       font-variant-numeric: tabular-nums;
-      font-size: clamp(3.1rem, 16vw, 6.2rem);
+      font-size: clamp(3.4rem, 16vw, 6.4rem);
       font-weight: 400;
       letter-spacing: 0.04em;
       line-height: 1;
     }
-    #caption { margin: 10px 0 0; color: #d0d0d0; font-size: 1.05rem; }
-    .when { margin: 6px 0 0; color: #8d8d8d; font-size: 0.92rem; }
-    .chance {
+    .units {
       display: flex;
-      align-items: baseline;
-      gap: 14px;
-      flex-wrap: wrap;
-      margin-top: 8px;
+      justify-content: center;
+      gap: 0;
+      margin: 8px auto 0;
+      max-width: 420px;
+      color: #9aa7b2;
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
     }
-    #pOpen {
-      color: #f0b429;
+    .units span { flex: 1; }
+    #caption { margin: 14px 0 0; color: #d5dee6; font-size: 1.05rem; }
+    .when { margin: 6px 0 0; color: #9aa7b2; font-size: 0.95rem; line-height: 1.45; }
+    .simple {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      margin: 32px 0 8px;
+      text-align: center;
+    }
+    @media (min-width: 640px) { .simple { grid-template-columns: 1fr 1fr 1fr; gap: 12px; } }
+    .simple .who {
+      margin: 0;
+      color: #9aa7b2;
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .simple .num {
+      margin: 6px 0 0;
       font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-      font-size: clamp(2.8rem, 14vw, 4.6rem);
+      font-size: clamp(2.4rem, 10vw, 3.4rem);
       line-height: 1;
-      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
     }
-    #trend {
-      margin: 0;
-      font-size: 1.15rem;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
+    #spacexPct { color: #e8f4ff; }
+    #aiPct { color: #7dcea0; }
+    #pOpen { color: #f0b429; }
+    .trendline { margin: 4px 0 0; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: #9aa7b2; }
+
+    .tech {
+      margin-top: 36px;
+      padding: 22px 16px 8px;
+      border-radius: 16px;
+      border: 1px solid #1c2833;
+      background:
+        radial-gradient(120% 80% at 50% 0%, rgba(61,143,191,.16), transparent 55%),
+        radial-gradient(1px 1px at 12% 18%, rgba(255,255,255,.35), transparent),
+        radial-gradient(1px 1px at 78% 12%, rgba(255,255,255,.28), transparent),
+        radial-gradient(1px 1px at 42% 8%, rgba(255,255,255,.22), transparent),
+        radial-gradient(1px 1px at 88% 32%, rgba(255,255,255,.2), transparent),
+        radial-gradient(1px 1px at 22% 40%, rgba(255,255,255,.18), transparent),
+        #070b10;
     }
-    #mikeTrend {
-      margin: 0;
-      font-size: 1.05rem;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-    #plain { margin: 12px 0 0; color: #cfcfcf; font-size: 1.05rem; line-height: 1.45; }
-    h2 {
-      margin: 0 0 6px;
-      font-size: 0.78rem;
+    .tech h2 {
+      margin: 0 0 8px;
+      font-size: 0.74rem;
       font-weight: 500;
       letter-spacing: 0.22em;
       text-transform: uppercase;
-      color: #8d8d8d;
+      color: #9aa7b2;
     }
-    svg { width: 100%; height: auto; display: block; }
-    footer { margin-top: 22px; color: #7a7a7a; font-size: 0.78rem; line-height: 1.5; }
-    a { color: #cfcfcf; }
-    #status { margin: 8px 0 0; color: #7a7a7a; font-size: 0.78rem; }
-
-    .preds { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 10px; }
-    @media (min-width: 640px) { .preds { grid-template-columns: 1fr 1fr; } }
-    .pred { border: 1px solid #1c2833; padding: 12px 14px 14px; }
-    .pred .who { margin: 0; color: #8d8d8d; font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; }
-    .pred .num { margin: 6px 0 0; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: clamp(2.2rem, 10vw, 3.2rem); line-height: 1; }
-    .pred.spacex .num { color: #e8f4ff; }
-    .pred.ai .num { color: #7dcea0; }
-    .pred .note { margin: 8px 0 0; color: #cfcfcf; font-size: 0.98rem; line-height: 1.4; }
+    .panel {
+      background: rgba(11, 17, 24, 0.72);
+      border: 1px solid #1c2833;
+      border-radius: 12px;
+      padding: 14px 14px 16px;
+      margin: 0 0 14px;
+    }
+    .meters { display: grid; gap: 12px; }
+    .meter-row { display: grid; grid-template-columns: 9.5rem 1fr 3.2rem; gap: 10px; align-items: center; }
+    .meter-row .name { color: #c5d2dc; font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; }
+    .track { height: 8px; background: #1c2833; border-radius: 99px; overflow: hidden; }
+    .fill { height: 100%; width: 0%; border-radius: 99px; }
+    .fill.spacex { background: #e8f4ff; }
+    .fill.mike { background: #7dcea0; }
+    .fill.orig { background: #f0b429; }
+    .meter-row .val { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; text-align: right; color: #e7eef4; }
+    details { margin: 10px 0 0; color: #c5d2dc; }
+    summary { cursor: pointer; color: #d5e4ee; font-size: 0.95rem; }
+    .note { margin: 8px 0 0; color: #c5d2dc; font-size: 0.98rem; line-height: 1.45; }
+    svg { width: 100%; height: auto; display: block; margin-top: 8px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px 16px; margin: 10px 0 0; color: #c5d2dc; font-size: 0.86rem; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
     #forecastText { margin: 8px 0 0; color: #e7d7a8; font-size: 1.05rem; line-height: 1.45; }
-    .hourlist { list-style: none; margin: 12px 0 0; padding: 0; }
-    .hourlist li {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 8px 0;
-      border-bottom: 1px solid #1c2833;
-      color: #d5e4ee;
-      font-size: 1.02rem;
-    }
-    .hourlist li.launch { color: #f0b429; }
-    .hourlist span:last-child { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+    #plain { margin: 8px 0 0; color: #c5d2dc; font-size: 1.02rem; line-height: 1.45; }
+    footer { margin-top: 16px; color: #9aa7b2; font-size: 0.8rem; line-height: 1.5; }
+    a { color: #d5e4ee; }
+    #status { margin: 8px 0 0; color: #9aa7b2; font-size: 0.8rem; }
+    .rule { display: none; }
+    @media (max-width: 400px) { .hourlab.odd { display: none; } }
   </style>
 </head>
 <body>
   <main>
-    <p class="kicker">Starbase · Flight 16</p>
-    <h1>Starship</h1>
+    <header class="hero">
+      <p class="kicker">Starbase · Flight 16</p>
+      <h1>Starship</h1>
+      <p class="label">Time until launch</p>
+      <div id="countdown">--:--:--</div>
+      <p id="caption">Counting down to 3:00 PM Central</p>
+      <p class="when">Today, Sunday, Dec 20. They can try between 3:00 and 4:15 PM Central.</p>
 
-    <hr class="rule" />
-    <h2>SpaceX and Mike's prediction</h2>
-    <div class="preds">
-      <div class="pred spacex">
-        <p class="who">SpaceX says</p>
-        <p class="num" id="spacexPct">—</p>
-        <p class="note" id="spacexNote">Loading SpaceX's weather chance…</p>
-      </div>
-      <div class="pred ai">
-        <p class="who">Mike's prediction</p>
-        <div class="chance">
+      <div class="simple">
+        <div>
+          <p class="who">SpaceX says</p>
+          <p class="num" id="spacexPct">—</p>
+        </div>
+        <div>
+          <p class="who">Mike's prediction</p>
           <p class="num" id="aiPct">—</p>
-          <p id="mikeTrend"></p>
+          <p class="trendline" id="mikeTrend"></p>
+        </div>
+        <div>
+          <p class="who">Original prediction</p>
+          <p class="num" id="pOpen">—</p>
+          <p class="trendline" id="trend"></p>
+        </div>
+      </div>
+    </header>
+
+    <section class="tech">
+      <div class="panel">
+        <h2>The three chances</h2>
+        <div class="meters">
+          <div class="meter-row"><span class="name">SpaceX says</span><div class="track"><div class="fill spacex" id="meterSx"></div></div><span class="val" id="meterSxN">—</span></div>
+          <div class="meter-row"><span class="name">Mike's prediction</span><div class="track"><div class="fill mike" id="meterMike"></div></div><span class="val" id="meterMikeN">—</span></div>
+          <div class="meter-row"><span class="name">Original prediction</span><div class="track"><div class="fill orig" id="meterOrig"></div></div><span class="val" id="meterOrigN">—</span></div>
         </div>
         <p class="note" id="mikeRange">Loading the range…</p>
-        <p class="note" id="aiNote">Loading the estimate…</p>
+        <details>
+          <summary>How Mike's prediction works</summary>
+          <p class="note" id="spacexNote">Loading SpaceX's weather chance…</p>
+          <p class="note" id="aiNote">Loading the estimate…</p>
+          <p class="note" id="plain">Loading the latest weather odds…</p>
+        </details>
       </div>
-    </div>
 
-    <hr class="rule" />
-    <h2>Mike's prediction today, plus the forecast</h2>
-    <p class="when">Each bar is one hour of Mike's prediction. Read the number on the bar. A taller bar means a better chance. Blue bars are earlier readings of Mike's prediction. The bright blue bar is the latest reading. Gold bars are Mike's prediction for the hours still ahead. The outlined gold bar is the 3:00 PM launch hour. <span id="chartScale">The chart is zoomed in, so the top line is 50%, not 100%.</span></p>
-    <svg id="chart" viewBox="0 0 720 280" role="img" aria-label="Bars showing Mike's prediction through today"></svg>
+      <div class="panel">
+        <h2>Mike's prediction today, plus the forecast</h2>
+        <p class="when">Each bar is one hour of Mike's prediction. A taller bar means a better chance.</p>
+        <svg id="chart" viewBox="0 0 720 280" role="img" aria-label="Bars showing Mike's prediction through today"></svg>
+        <div class="legend">
+          <span><i class="sw" style="background:#3d5f78"></i>Earlier</span>
+          <span><i class="sw" style="background:#4db3e6"></i>Latest</span>
+          <span><i class="sw" style="background:#c9962e"></i>Ahead</span>
+        </div>
+        <details>
+          <summary>How to read this chart</summary>
+          <p class="when">Read the number on the bar. Blue bars are earlier readings of Mike's prediction. The bright blue bar is the latest reading. Gold bars are Mike's prediction for the hours still ahead. The outlined gold bar is the 3:00 PM launch hour. <span id="chartScale">The top line is 100%.</span></p>
+        </details>
+      </div>
 
-    <hr class="rule" />
+      <div class="panel">
+        <h2>Forecast for the launch</h2>
+        <p id="forecastText">Loading the forecast…</p>
+        <p class="when">The gold bars on Mike's prediction chart are Mike's prediction for the hours ahead. A forecast can change.</p>
+        <p id="status"></p>
+      </div>
 
-    <p class="label">Time until launch</p>
-    <div id="countdown">--:--:--</div>
-    <p id="caption">Counting down to 3:00 PM Central</p>
-    <p class="when">Today, Sunday, Dec 20. They can try between 3:00 and 4:15 PM Central.</p>
-
-    <hr class="rule" />
-    <p class="label">Original prediction</p>
-    <div class="chance">
-      <div id="pOpen">—</div>
-      <p id="trend"></p>
-    </div>
-    <p id="plain">Loading the latest weather odds…</p>
-
-
-    <hr class="rule" />
-    <h2>Forecast for the launch</h2>
-    <p id="forecastText">Loading the forecast…</p>
-    <p class="when">The gold bars on Mike's prediction chart are Mike's prediction for the hours ahead. A forecast can change.</p>
-    <p id="status"></p>
-
-    <footer>
-      Weather odds from <a href="https://stagesep.com/launch-probability/">StageSep</a>. This is a weather chance, not a promise that the rocket will launch. Not an official SpaceX page.
-    </footer>
+      <footer>
+        Weather odds from <a href="https://stagesep.com/launch-probability/">StageSep</a>. This is a weather chance, not a promise that the rocket will launch. Not an official SpaceX page.
+      </footer>
+    </section>
   </main>
   <script>
     const OPEN = Date.parse("2026-12-20T21:00:00Z");
@@ -266,7 +313,7 @@
       const rows = past.concat(future);
       const svg = document.getElementById("chart");
       const W = 720, H = 280;
-      const left = 42, right = 10, top = 16, bottom = 36;
+      const left = 42, right = 10, top = 28, bottom = 36;
       const plotW = W - left - right;
       const plotH = H - top - bottom;
       const peak = rows.reduce((m, r) => Math.max(m, r.pct), 0);
@@ -295,9 +342,20 @@
         if (r.kind === "forecast" || r.kind === "launch") { fill = "#c9962e"; label = "#f0d48a"; }
         if (r.kind === "launch") { fill = "#f0b429"; stroke = "#fff4cc"; }
         out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="${r.kind === "launch" ? 2 : 0}" />`;
-        out += `<text x="${(x + barW / 2).toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" fill="${label}" font-size="10">${Math.round(pct)}%</text>`;
-        out += `<text x="${(x + barW / 2).toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="${r.kind === "launch" ? "#f0b429" : "#888"}" font-size="10">${ctHour(r.t).replace(" ", "")}</text>`;
+        const labelY = r.kind === "launch" ? y - 22 : y - 8;
+        out += `<text x="${(x + barW / 2).toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" fill="#d5e4ee" font-size="12">${Math.round(pct)}%</text>`;
+        const odd = i % 2 === 1 ? " odd" : "";
+        out += `<text class="hourlab${odd}" x="${(x + barW / 2).toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="${r.kind === "launch" ? "#f0b429" : "#9aa7b2"}" font-size="11">${ctHour(r.t).replace(" ", "")}</text>`;
+        if (r.kind === "launch") {
+          out += `<text x="${(x + barW / 2).toFixed(1)}" y="${Math.max(12, y - 8).toFixed(1)}" text-anchor="middle" fill="#f0b429" font-size="9" letter-spacing="1">LAUNCH</text>`;
+        }
       });
+      const firstFuture = rows.findIndex((r) => r.kind === "forecast" || r.kind === "launch");
+      if (firstFuture > 0) {
+        const xdiv = left + firstFuture * (barW + gap) - gap / 2;
+        out += `<line x1="${xdiv.toFixed(1)}" x2="${xdiv.toFixed(1)}" y1="${top}" y2="${(top + plotH).toFixed(1)}" stroke="#3d5163" stroke-dasharray="3 4" />`;
+        out += `<text x="${xdiv.toFixed(1)}" y="${top - 4}" text-anchor="middle" fill="#9aa7b2" font-size="10">now</text>`;
+      }
       svg.innerHTML = out;
     }
 
@@ -392,6 +450,10 @@
         sxn.textContent = "SpaceX has not posted a weather chance that this page has saved.";
       } else {
         sx.textContent = Math.round(preds.spacex.percent) + "%";
+        const ms = document.getElementById("meterSx");
+        const msn = document.getElementById("meterSxN");
+        if (ms) ms.style.width = Math.round(preds.spacex.percent) + "%";
+        if (msn) msn.textContent = Math.round(preds.spacex.percent) + "%";
         sxn.textContent = "SpaceX posted this at " + preds.spacex.postedLabel + ". It is their own weather chance, not the weather model's.";
       }
       if (!preds || !preds.ai || preds.ai.percent == null) {
@@ -399,6 +461,10 @@
         ain.textContent = "The estimate is not available yet.";
       } else {
         ai.textContent = Math.round(preds.ai.percent) + "%";
+        const mm = document.getElementById("meterMike");
+        const mmn = document.getElementById("meterMikeN");
+        if (mm) mm.style.width = Math.round(preds.ai.percent) + "%";
+        if (mmn) mmn.textContent = Math.round(preds.ai.percent) + "%";
         ain.textContent = "Mike's prediction starts as 60% of SpaceX's latest percentage plus 40% of the weather model's chance of at least one good hour between 3:00 and 4:15 PM. That blend is then replaced by how often Florida Falcon 9 and Falcon Heavy launches actually went when their weather forecast was about the same. Starship has too few past attempts, so Falcon is the stand-in. This is a prediction for fun, not an official forecast.";
       }
       const rangeEl = document.getElementById("mikeRange");
@@ -432,6 +498,10 @@
         curve = (latest.charts && latest.charts.goCurve) || [];
         const pct = Math.round(latest.go.pOpen * 100);
         document.getElementById("pOpen").textContent = pct + "%";
+        const mo = document.getElementById("meterOrig");
+        const mon = document.getElementById("meterOrigN");
+        if (mo) mo.style.width = pct + "%";
+        if (mon) mon.textContent = pct + "%";
         const t = trendWords();
         const trend = document.getElementById("trend");
         trend.textContent = t.word;
