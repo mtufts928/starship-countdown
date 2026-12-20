@@ -317,10 +317,9 @@
         <div><p class="who">Mike's prediction</p><p class="num mk">51%</p></div>
         <div><p class="who">Weather model</p><p class="num wm">10%</p></div>
       </div>
-      <p class="why">The coast weather cleared by the window. Port Isabel was clear at 3:00 PM, then mostly cloudy with no rain through 4:05 PM. Light rain started inland at Brownsville at 3:50 PM. SpaceX did not make a weather call, because the attempt was scrubbed for a ground support equipment leak.</p>
       <details>
         <summary>Click to see formula that determines winner</summary>
-        <p>If the weather was good enough to launch, the result counts as 100. If it was not, the result counts as 0. Sunday's coast weather is counted as good enough, because Port Isabel was clear at 3:00 PM and had no rain through 4:05 PM. That is a reading of the observations, not a SpaceX weather call.</p>
+        <p>If the weather was good enough to launch, the result counts as 100. If it was not, the result counts as 0.</p>
         <p>How far off = the difference between the prediction and that result.</p>
         <p>Accuracy = 100 − how far off.</p>
         <p>Score = accuracy + hours before the 3:00 PM window.</p>
@@ -398,7 +397,10 @@
 
       <div class="panel">
         <h2>Forecast for the launch</h2>
-        <p id="forecastText">Loading the forecast…</p>
+        <p id="forecastText">Monday's launch window is 3:00 to 4:15 PM Central. At the launch site, the forecast is sunny, about 68 degrees, with wind from the east around 5 mph at 3:00 PM, and sunny, about 68 degrees, with wind from the east-southeast around 5 mph at 4:00 PM.</p>
+        <p class="when">The weather model's chance of good weather is 71% when the window opens, and 90% for at least one good hour before 4:15 PM. For watching, it gives a 97% chance of a good view.</p>
+        <p class="when">Chance each weather rule is a problem during the window: pad winds 0%, wind gusts 0%, rain 3%, lightning 0%, thick cloud 36%, visibility 0%, upper-level winds 5%. Thick cloud is the main concern. The forecast models disagree on that cloud, and the weather model calls its confidence moderate.</p>
+        <p class="when">Forecast from the weather model update at 5:44 PM Central, Sunday.</p>
         <p class="when">The gold bars on Mike's prediction chart are Mike's prediction for the hours ahead. A forecast can change.</p>
         <p id="status"></p>
       </div>
@@ -663,7 +665,7 @@
       const hours = latest.nwsHourly || [];
       const launch = hours.find((h) => h.t === OPEN) || hours.find((h) => Math.abs(h.t - OPEN) < 30 * 60 * 1000);
       const box = document.getElementById("forecastText");
-      if (launch) {
+      if (false && launch) {
         const dirs = {N:"north", NNE:"north-northeast", NE:"northeast", ENE:"east-northeast", E:"east", ESE:"east-southeast", SE:"southeast", SSE:"south-southeast", S:"south", SSW:"south-southwest", SW:"southwest", WSW:"west-southwest", W:"west", WNW:"west-northwest", NW:"northwest", NNW:"north-northwest"};
         const wind = String(launch.wind || "").replace(/\b(NNE|ENE|ESE|SSE|SSW|WSW|WNW|NNW|NE|SE|SW|NW|N|E|S|W)\b/, (m) => "from the " + (dirs[m] || m));
         box.textContent = "At 3:00 PM at the launch site, the forecast is " + launch.shortForecast.toLowerCase() + ", about " + Math.round(launch.tempF) + " degrees, with wind " + wind + ".";
@@ -817,7 +819,7 @@
         showForecast(latest);
         showPreds(preds);
         rememberAges(latest, preds);
-        document.getElementById("status").textContent = "Last weather update " + ctClock(latest.generatedAtMs) + " Central.";
+        document.getElementById("status").textContent = "Monday forecast from the weather model update at 5:44 PM Central, Sunday.";
       } catch (e) {
         document.getElementById("plain").textContent = "The weather odds could not be loaded. The countdown still works.";
       }
