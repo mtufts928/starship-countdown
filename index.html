@@ -742,7 +742,7 @@
         const tmk = document.getElementById("topMeterMike");
         if (tmk) tmk.style.width = Math.round(preds.ai.percent) + "%";
         if (mmn) mmn.textContent = Math.round(preds.ai.percent) + "%";
-        ain.textContent = "Mike's prediction starts as 60% of SpaceX's latest percentage plus 40% of the weather model's chance of at least one good hour between 3:00 and 4:15 PM. That blend is then replaced by how often Florida Falcon 9 and Falcon Heavy launches actually went when their weather forecast was about the same. Starship has too few past attempts, so Falcon is the stand-in. SpaceX moving today's target from 3:00 PM to 3:10 PM is also checked against those Falcon launches. A same-day later target was not a sign of worse weather. Among Falcon attempts with a similar forecast that were moved later, 3 of 5 launched, too few to move the result, so the earlier Sunday number stayed 51%. For Monday, the same blend and Falcon stand-in is then capped by the published launch weather rules: pad wind, lightning, thick cloud through freezing temperatures, and upper-level winds. The prediction cannot be higher than the chance the strictest of those rules is clear. That ceiling is a choice, not a published formula. Sunday's scoreboard still uses the old 51%. This is a prediction for fun, not an official forecast.";
+        ain.textContent = "For Monday's 3:00 PM launch, Mike's prediction starts as 60% of SpaceX's latest percentage plus 40% of the weather model's chance of at least one good hour in the window. That blend is 63%. It is then replaced by how often Florida Falcon 9 and Falcon Heavy launches actually went when their weather forecast was about the same, which gives 78%. Starship has too few past attempts, so Falcon is the stand-in. That 78% is then capped by the published launch weather rules: pad wind, lightning, thick cloud through freezing temperatures, and upper-level winds. The strictest rule right now is thick cloud through freezing temperatures, with a 35% chance of being violated, so the chance that rule is clear is 65%. The prediction cannot be higher than that, so Mike's prediction is 65%. That ceiling is a choice, not a published formula. SpaceX's 45% is still the Sunday post. This is a prediction for fun, not an official forecast.";
       }
       const rangeEl = document.getElementById("mikeRange");
       const low = preds && preds.ai && preds.ai.rangeLow != null ? Math.round(preds.ai.rangeLow) : null;
@@ -755,7 +755,7 @@
       const mt = mikeTrend(preds);
       const mikeTrendEl = document.getElementById("mikeTrend");
       setTrend(mikeTrendEl, mt.word, mt.color, twoPart(mikeSeries()));
-      if (mt.plain) ain.textContent = mt.plain + " " + ain.textContent;
+      if (mt.plain && !(preds && preds.ai && preds.ai.forAttempt)) ain.textContent = mt.plain + " " + ain.textContent;
     }
 
     async function load() {
@@ -808,7 +808,11 @@
         const t = trendWords();
         const trend = document.getElementById("trend");
         setTrend(trend, t.word, t.color, twoPart(weatherSeries()));
-        document.getElementById("plain").textContent = t.plain || "This is the chance the weather at the pad is good enough to launch.";
+        if (preds && preds.ai && preds.ai.weatherModelPercent != null && preds.ai.forAttempt) {
+          document.getElementById("plain").textContent = "For Monday's 3:00 PM window, the weather model's chance at window open is " + Math.round(preds.ai.weatherModelPercent) + "%.";
+        } else {
+          document.getElementById("plain").textContent = t.plain || "This is the chance the weather at the pad is good enough to launch.";
+        }
         draw();
         showForecast(latest);
         showPreds(preds);
