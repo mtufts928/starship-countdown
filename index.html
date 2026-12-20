@@ -338,18 +338,10 @@
         return;
       }
       const scrubOn = document.getElementById("scrubReason");
-      if (scrubOn) scrubOn.hidden = true;
+      if (scrubOn) scrubOn.hidden = false;
       caption.hidden = false;
-      if (now >= CLOSE) {
-        showClock("00:00:00");
-        caption.textContent = "The launch window has closed";
-      } else if (now >= OPEN) {
-        showClock(hms(CLOSE - now));
-        caption.textContent = "The window is open. Time left until 4:15 PM Central";
-      } else {
-        showClock(hms(OPEN - now));
-        caption.textContent = "Counting down to 3:10 PM Central";
-      }
+      showClock(hms(NEXT_OPEN - now));
+      caption.textContent = "Counting down to tomorrow, 3:00 PM Central";
     }
 
     function ctHour(ms) {
