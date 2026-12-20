@@ -248,7 +248,6 @@
           <div class="topmeter" aria-hidden="true"><div class="topfill mike" id="topMeterMike"></div></div>
           <p class="ageline" id="mikeAge"></p>
           <p class="trendline" id="mikeTrend"></p>
-          <p class="checkedline" id="mikeChecked">Checked</p>
         </div>
         <div>
           <p class="who">Weather model</p>
@@ -737,8 +736,6 @@
 
     tick();
     setInterval(tick, 1000);
-    checkedClock();
-    setInterval(checkedClock, 1000);
     setInterval(paintAges, 15000);
     load();
     setInterval(load, 30000);
