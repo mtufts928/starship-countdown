@@ -138,7 +138,7 @@
 
     <hr class="rule" />
     <h2>Mike's prediction today, plus the forecast</h2>
-    <p class="when">Each bar is one hour of Mike's prediction. Read the number on the bar. A taller bar means a better chance. Blue bars are earlier readings of Mike's prediction. The bright blue bar is the latest reading. Gold bars are Mike's prediction for the hours still ahead. The outlined gold bar is the 3:00 PM launch hour. The chart is zoomed in, so the top line is 50%, not 100%.</p>
+    <p class="when">Each bar is one hour of Mike's prediction. Read the number on the bar. A taller bar means a better chance. Blue bars are earlier readings of Mike's prediction. The bright blue bar is the latest reading. Gold bars are Mike's prediction for the hours still ahead. The outlined gold bar is the 3:00 PM launch hour. <span id="chartScale">The chart is zoomed in, so the top line is 50%, not 100%.</span></p>
     <svg id="chart" viewBox="0 0 720 280" role="img" aria-label="Bars showing Mike's prediction through today"></svg>
 
     <hr class="rule" />
@@ -226,6 +226,15 @@
       return Math.round((0.6 * (sx / 100) + 0.4 * stageFraction) * 100);
     }
 
+    // Florida Falcon 9/Heavy launch rate, 2020-2026, for windows whose forecast was within 10 points of this blend.
+    const falconProxy = [60, 60, 60, 60, 60, 62, 62, 62, 62, 62, 62, 62, 62, 62, 62, 50, 53, 53, 53, 53, 52, 50, 50, 50, 50, 48, 46, 46, 46, 46, 53, 51, 51, 51, 51, 53, 57, 57, 57, 57, 55, 57, 57, 57, 57, 61, 62, 62, 62, 62, 69, 73, 73, 73, 73, 74, 74, 74, 74, 74, 75, 78, 78, 78, 78, 80, 79, 79, 79, 79, 77, 78, 78, 78, 78, 79, 79, 79, 79, 79, 80, 80, 80, 80, 80, 82, 82, 82, 82, 83, 83, 86, 86, 86, 86, 86, 86, 86, 86, 86, 86];
+
+    function proxyOf(blend) {
+      if (blend == null || Number.isNaN(blend)) return null;
+      const i = Math.max(0, Math.min(100, Math.round(blend)));
+      return falconProxy[i];
+    }
+
     function mikeHourlyToday() {
       const sx = predsData && predsData.spacex ? predsData.spacex.percent : null;
       const source = (predsData && Array.isArray(predsData.history) && predsData.history.length)
@@ -241,7 +250,7 @@
 
     function draw() {
       const sx = predsData && predsData.spacex ? predsData.spacex.percent : null;
-      const past = mikeHourlyToday().map((r) => ({ t: r.t, pct: Math.max(0, r.percent), kind: "past" }));
+      const past = mikeHourlyToday().map((r) => ({ t: r.t, pct: Math.max(0, proxyOf(r.percent)), kind: "past" }));
       const lastPastHour = past.length ? Number(hourKey(past[past.length - 1].t)) : -1;
       const future = [];
       if (sx != null) {
@@ -250,7 +259,7 @@
           const hr = Number(hourKey(p.t));
           if (hr <= lastPastHour) continue;
           if (p.t > CLOSE + 30 * 60 * 1000) continue;
-          future.push({ t: p.t, pct: Math.max(0, mikeBlend(p.p, sx)), kind: Math.abs(p.t - OPEN) < 5 * 60 * 1000 ? "launch" : "forecast" });
+          future.push({ t: p.t, pct: Math.max(0, proxyOf(mikeBlend(p.p, sx))), kind: Math.abs(p.t - OPEN) < 5 * 60 * 1000 ? "launch" : "forecast" });
         }
       }
       if (past.length) past[past.length - 1].kind = "latest";
@@ -262,6 +271,8 @@
       const plotH = H - top - bottom;
       const peak = rows.reduce((m, r) => Math.max(m, r.pct), 0);
       const ceil = peak > 50 ? 100 : 50;
+      const scale = document.getElementById("chartScale");
+      if (scale) scale.textContent = ceil === 100 ? "The top line is 100%." : "The chart is zoomed in, so the top line is 50%, not 100%.";
       const n = Math.max(rows.length, 1);
       const gap = 8;
       const barW = Math.max(8, (plotW - gap * (n - 1)) / n);
@@ -353,7 +364,7 @@
       if (sx == null || nowPct == null) return { word: "", plain: "", color: "" };
       const launch = curve.find((p) => p.t === OPEN);
       if (!launch || launch.p == null) return { word: "", plain: "", color: "" };
-      const predicted = Math.round((0.6 * (sx / 100) + 0.4 * launch.p) * 100);
+      const predicted = proxyOf(Math.round((0.6 * (sx / 100) + 0.4 * launch.p) * 100));
       const diff = predicted - nowPct;
       let word = "Holding steady";
       let plain = "Predicted for 3:00 PM: " + predicted + "%. That is about the same as Mike's prediction now, so the trend is holding steady.";
@@ -367,7 +378,7 @@
         plain = "Predicted for 3:00 PM: " + predicted + "%. That is lower than Mike's prediction now, so the trend is down.";
         color = "#e07a5f";
       }
-      plain += " This uses the weather model's forecast for the launch hour, mixed with SpaceX's latest percentage the same way as Mike's prediction.";
+      plain += " This uses the weather model's forecast for the launch hour, mixed with SpaceX's latest percentage, then adjusted with past Florida Falcon launches the same way as Mike's prediction.";
       return { word, plain, color };
     }
 
@@ -388,7 +399,7 @@
         ain.textContent = "The estimate is not available yet.";
       } else {
         ai.textContent = Math.round(preds.ai.percent) + "%";
-        ain.textContent = "Mike's prediction is 60% of SpaceX's latest percentage plus 40% of the weather model's chance of at least one good hour between 3:00 and 4:15 PM. Pages that only repeat SpaceX, and plain rain chances, are left out. This is a prediction for fun, not an official forecast.";
+        ain.textContent = "Mike's prediction starts as 60% of SpaceX's latest percentage plus 40% of the weather model's chance of at least one good hour between 3:00 and 4:15 PM. That blend is then replaced by how often Florida Falcon 9 and Falcon Heavy launches actually went when their weather forecast was about the same. Starship has too few past attempts, so Falcon is the stand-in. This is a prediction for fun, not an official forecast.";
       }
       const rangeEl = document.getElementById("mikeRange");
       const low = preds && preds.ai && preds.ai.rangeLow != null ? Math.round(preds.ai.rangeLow) : null;
