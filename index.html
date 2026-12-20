@@ -321,10 +321,15 @@
       document.getElementById("cdM").textContent = parts[1];
       document.getElementById("cdS").textContent = parts[2];
     }
+    let updatesOff = false;
     function tick() {
       const now = Date.now();
       const caption = document.getElementById("caption");
       const label = document.querySelector(".label");
+      if (updatesOff) {
+        showClock("--:--:--");
+        return;
+      }
       if (now >= CLOSE) {
         showClock("00:00:00");
         caption.textContent = "The launch window has closed";
@@ -626,7 +631,8 @@
         ain.textContent = "The estimate is not available yet.";
       } else {
         ai.textContent = Math.round(preds.ai.percent) + "%";
-        ai.classList.add("pulse");
+        if (updatesOff) ai.classList.remove("pulse");
+        else ai.classList.add("pulse");
         const mm = document.getElementById("meterMike");
         const mmn = document.getElementById("meterMikeN");
         if (mm) mm.style.width = Math.round(preds.ai.percent) + "%";
@@ -667,9 +673,13 @@
           if (auto && auto.ok) {
             try { updatesOn = (await auto.json()).updatesOn !== false; } catch (e) {}
           }
-          if (!updatesOn) {
+          updatesOff = !updatesOn;
+          const aiEl = document.getElementById("aiPct");
+          if (updatesOff) {
             stateEl.hidden = false;
             stateEl.textContent = "Updates are off.";
+            if (aiEl) aiEl.classList.remove("pulse");
+            showClock("--:--:--");
           } else {
             stateEl.hidden = true;
             stateEl.textContent = "";
