@@ -82,6 +82,19 @@
     footer { margin-top: 22px; color: #7a7a7a; font-size: 0.78rem; line-height: 1.5; }
     a { color: #cfcfcf; }
     #status { margin: 8px 0 0; color: #7a7a7a; font-size: 0.78rem; }
+    #forecastText { margin: 8px 0 0; color: #e7d7a8; font-size: 1.05rem; line-height: 1.45; }
+    .hourlist { list-style: none; margin: 12px 0 0; padding: 0; }
+    .hourlist li {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid #1c2833;
+      color: #d5e4ee;
+      font-size: 1.02rem;
+    }
+    .hourlist li.launch { color: #f0b429; }
+    .hourlist span:last-child { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
   </style>
 </head>
 <body>
@@ -107,6 +120,11 @@
     <h2>How the weather chance has changed today</h2>
     <p class="when">Each bar is one hour. Read the number on the bar. A taller bar means a better chance. The bright blue bar is the latest. The chart is zoomed in, so the top line is 25%, not 100%.</p>
     <svg id="chart" viewBox="0 0 720 280" role="img" aria-label="Bars showing the weather launch chance through today"></svg>
+    <hr class="rule" />
+    <h2>Forecast for the launch</h2>
+    <p id="forecastText">Loading the forecast…</p>
+    <p class="when">The big number above is the chance right now that the weather will be good at 3:00 PM. The list below is the expected chance during each hour still ahead. The gold row is the 3:00 PM launch hour. A forecast can change.</p>
+    <ul class="hourlist" id="forecastHours"></ul>
     <p id="status"></p>
 
     <footer>
@@ -218,6 +236,38 @@
       return { word, plain, color };
     }
 
+    function showForecast(latest) {
+      const curve = (latest.charts && latest.charts.goCurve) || [];
+      const hours = latest.nwsHourly || [];
+      const launch = hours.find((h) => h.t === OPEN) || hours.find((h) => Math.abs(h.t - OPEN) < 30 * 60 * 1000);
+      const box = document.getElementById("forecastText");
+      if (launch) {
+        const dirs = {N:"north", NNE:"north-northeast", NE:"northeast", ENE:"east-northeast", E:"east", ESE:"east-southeast", SE:"southeast", SSE:"south-southeast", S:"south", SSW:"south-southwest", SW:"southwest", WSW:"west-southwest", W:"west", WNW:"west-northwest", NW:"northwest", NNW:"north-northwest"};
+        const wind = String(launch.wind || "").replace(/\b(NNE|ENE|ESE|SSE|SSW|WSW|WNW|NNW|NE|SE|SW|NW|N|E|S|W)\b/, (m) => "from the " + (dirs[m] || m));
+        box.textContent = "At 3:00 PM at the launch site, the forecast is " + launch.shortForecast.toLowerCase() + ", about " + Math.round(launch.tempF) + " degrees, with wind " + wind + ".";
+      } else {
+        box.textContent = "The hour-by-hour weather forecast for the launch site was not in this update.";
+      }
+      const now = Date.now();
+      const start = now - 60 * 60 * 1000;
+      const end = CLOSE + 30 * 60 * 1000;
+      const rows = curve.filter((p) => p.t >= start && p.t <= end);
+      const list = document.getElementById("forecastHours");
+      list.innerHTML = "";
+      for (const p of rows) {
+        const li = document.createElement("li");
+        const launchHour = Math.abs(p.t - OPEN) < 5 * 60 * 1000;
+        if (launchHour) li.className = "launch";
+        const left = document.createElement("span");
+        left.textContent = ctHour(p.t) + (launchHour ? "  · launch hour" : "");
+        const right = document.createElement("span");
+        right.textContent = Math.round(p.p * 100) + "%";
+        li.appendChild(left);
+        li.appendChild(right);
+        list.appendChild(li);
+      }
+    }
+
     async function load() {
       try {
         const [a, b] = await Promise.all([
@@ -236,6 +286,7 @@
         if (t.color) trend.style.color = t.color;
         document.getElementById("plain").textContent = t.plain || "This is the chance the weather at the pad is good enough to launch.";
         draw();
+        showForecast(latest);
         document.getElementById("status").textContent = "Last weather update " + ctClock(latest.generatedAtMs) + " Central.";
       } catch (e) {
         document.getElementById("plain").textContent = "The weather odds could not be loaded. The countdown still works.";
