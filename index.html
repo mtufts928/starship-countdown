@@ -91,7 +91,7 @@
       border-radius: 12px;
       display: grid;
       grid-template-rows: subgrid;
-      grid-row: span 4;
+      grid-row: span 5;
       align-content: start;
       justify-items: center;
     }
@@ -137,7 +137,25 @@
     #pOpen { color: #f0b429; }
     .trendline { margin: 6px 0 0; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: #9aa7b2; display: flex; flex-direction: column; align-items: center; gap: 4px; }
     .trendline svg { display: block; width: 84px; height: 66px; margin: 0; }
-    .trendword { display: block; }
+    .trendword { display: block; white-space: nowrap; }
+    @media (max-width: 639px) {
+      .trendline { font-size: 0.58rem; letter-spacing: 0.04em; }
+      .trendline svg { width: 58px; height: 46px; }
+    }
+    #aiPct.pulse { animation: mikePulse 3.2s ease-in-out infinite; }
+    @keyframes mikePulse {
+      0%, 100% { opacity: 1; text-shadow: none; }
+      50% { opacity: 0.72; text-shadow: 0 0 16px rgba(125, 206, 160, 0.55); }
+    }
+    .checkedline {
+      margin: 4px 0 0;
+      color: #7dcea0;
+      font-size: 0.62rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.3;
+    }
 
     .tech {
       margin-top: 36px;
@@ -214,6 +232,7 @@
           <p class="num" id="aiPct">—</p>
           <div class="topmeter" aria-hidden="true"><div class="topfill mike" id="topMeterMike"></div></div>
           <p class="trendline" id="mikeTrend"></p>
+          <p class="checkedline" id="mikeChecked">Checked</p>
         </div>
         <div>
           <p class="who">Weather model</p>
@@ -589,6 +608,7 @@
         ain.textContent = "The estimate is not available yet.";
       } else {
         ai.textContent = Math.round(preds.ai.percent) + "%";
+        ai.classList.add("pulse");
         const mm = document.getElementById("meterMike");
         const mmn = document.getElementById("meterMikeN");
         if (mm) mm.style.width = Math.round(preds.ai.percent) + "%";
@@ -646,8 +666,23 @@
       }
     }
 
+    function checkedClock() {
+      const el = document.getElementById("mikeChecked");
+      if (!el) return;
+      const now = new Date();
+      const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "numeric", minute: "2-digit", second: "2-digit", hour12: true }).formatToParts(now);
+      const get = (t) => (parts.find((p) => p.type === t) || {}).value || "";
+      const clock = get("hour") + ":" + get("minute") + ":" + get("second") + " " + get("dayPeriod");
+      if (window.matchMedia("(max-width: 639px)").matches) {
+        el.innerHTML = "Checked<br>" + clock;
+      } else {
+        el.textContent = "Checked " + clock;
+      }
+    }
     tick();
     setInterval(tick, 1000);
+    checkedClock();
+    setInterval(checkedClock, 1000);
     load();
     setInterval(load, 60000);
   </script>
