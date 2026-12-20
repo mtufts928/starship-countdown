@@ -221,6 +221,7 @@
     a { color: #d5e4ee; }
     #status { margin: 8px 0 0; color: #9aa7b2; font-size: 0.8rem; }
     .updatesstate { margin: 10px 0 0; color: #f0c36a; font-size: 0.95rem; }
+    .scrubreason { margin: 12px 0 0; color: #e8eef2; font-size: 1.02rem; line-height: 1.4; }
     .rule { display: none; }
     @media (max-width: 400px) { .hourlab.odd { display: none; } }
   
@@ -234,6 +235,7 @@
       <p class="label">Time until launch</p>
       <div id="countdown"><span class="cdgrp"><span class="cddig" id="cdH">--</span><span class="cdunit">Hours</span></span><span class="cdsep">:</span><span class="cdgrp"><span class="cddig" id="cdM">--</span><span class="cdunit">Minutes</span></span><span class="cdsep">:</span><span class="cdgrp"><span class="cddig" id="cdS">--</span><span class="cdunit">Seconds</span></span></div>
       <p id="caption">Counting down to 3:10 PM Central</p>
+      <p id="scrubReason" class="scrubreason" hidden>Scrubbed for a ground support equipment issue, not weather.</p>
       <p class="when">Today, Sunday, Dec 20. SpaceX is targeting 3:10 PM Central. The window still runs until 4:15 PM Central.</p>
       <p id="updatesState" class="updatesstate" hidden></p>
 
@@ -330,7 +332,12 @@
         showClock("--:--:--");
         caption.textContent = "";
         caption.hidden = true;
+        const scrub = document.getElementById("scrubReason");
+        if (scrub) scrub.hidden = false;
         return;
+      }
+      const scrubOn = document.getElementById("scrubReason");
+      if (scrubOn) scrubOn.hidden = true;
       }
       caption.hidden = false;
       if (now >= CLOSE) {
@@ -685,6 +692,8 @@
             showClock("--:--:--");
             const cap = document.getElementById("caption");
             if (cap) { cap.textContent = ""; cap.hidden = true; }
+            const scrub = document.getElementById("scrubReason");
+            if (scrub) scrub.hidden = false;
           } else {
             stateEl.hidden = true;
             stateEl.textContent = "";
