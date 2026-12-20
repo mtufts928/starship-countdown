@@ -17,7 +17,7 @@
     main { max-width: 760px; margin: 0 auto; }
     .kicker {
       margin: 0;
-      color: #8d8d8d;
+      color: #7eb6d9;
       font-size: 0.72rem;
       letter-spacing: 0.28em;
       text-transform: uppercase;
@@ -29,7 +29,7 @@
       letter-spacing: 0.16em;
       text-transform: uppercase;
     }
-    .rule { height: 1px; background: #2a2a2a; margin: 18px 0; border: 0; }
+    .rule { height: 1px; background: linear-gradient(90deg, #3d8fbf, #2a2a2a 70%); margin: 18px 0; border: 0; }
     .label {
       margin: 0;
       color: #8d8d8d;
@@ -39,6 +39,7 @@
     }
     #countdown {
       margin: 6px 0 0;
+      color: #e8f4ff;
       font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
       font-variant-numeric: tabular-nums;
       font-size: clamp(3.1rem, 16vw, 6.2rem);
@@ -56,6 +57,7 @@
       margin-top: 8px;
     }
     #pOpen {
+      color: #f0b429;
       font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
       font-size: clamp(2.8rem, 14vw, 4.6rem);
       line-height: 1;
@@ -103,7 +105,7 @@
 
     <hr class="rule" />
     <h2>How the weather chance has changed today</h2>
-    <p class="when">Each bar is one hour. Read the number on the bar. A taller bar means a better chance. The white bar is the latest. The chart is zoomed in, so the top line is 25%, not 100%.</p>
+    <p class="when">Each bar is one hour. Read the number on the bar. A taller bar means a better chance. The bright blue bar is the latest. The chart is zoomed in, so the top line is 25%, not 100%.</p>
     <svg id="chart" viewBox="0 0 720 280" role="img" aria-label="Bars showing the weather launch chance through today"></svg>
     <p id="status"></p>
 
@@ -172,7 +174,7 @@
       let out = "";
       for (let v = 0; v <= ceil; v += 5) {
         const y = top + plotH - (v / ceil) * plotH;
-        out += `<line x1="${left}" x2="${W - right}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#222" />`;
+        out += `<line x1="${left}" x2="${W - right}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#1c2833" />`;
         out += `<text x="${left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#777" font-size="12">${v}%</text>`;
       }
       rows.forEach((r, i) => {
@@ -181,8 +183,8 @@
         const x = left + i * (barW + gap);
         const y = top + plotH - h;
         const last = i === rows.length - 1;
-        out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" fill="${last ? "#ffffff" : "#6f6f6f"}" />`;
-        out += `<text x="${(x + barW / 2).toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" fill="${last ? "#fff" : "#aaa"}" font-size="11">${Math.round(pct)}%</text>`;
+        out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" fill="${last ? "#4db3e6" : "#3d5f78"}" />`;
+        out += `<text x="${(x + barW / 2).toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" fill="${last ? "#bfe6fb" : "#9bb4c6"}" font-size="11">${Math.round(pct)}%</text>`;
         out += `<text x="${(x + barW / 2).toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="#888" font-size="12">${ctHour(r.t).replace(" ", "")}</text>`;
       });
       svg.innerHTML = out;
@@ -202,15 +204,18 @@
       const diff = b - a;
       let word = "Holding steady";
       let plain = "Over the last hour the weather chance has stayed about the same.";
+      let color = "#7eb6d9";
       if (diff >= 2) {
         word = "Trending up";
         plain = "Over the last hour the weather chance has gone up.";
+        color = "#5dca8a";
       } else if (diff <= -2) {
         word = "Trending down";
         plain = "Over the last hour the weather chance has gone down.";
+        color = "#e07a5f";
       }
       plain += " It was " + Math.round(a) + "% around " + ctClock(earlier.t) + " Central, and it is " + Math.round(b) + "% now.";
-      return { word, plain };
+      return { word, plain, color };
     }
 
     async function load() {
@@ -226,7 +231,9 @@
         const pct = Math.round(latest.go.pOpen * 100);
         document.getElementById("pOpen").textContent = pct + "%";
         const t = trendWords();
-        document.getElementById("trend").textContent = t.word;
+        const trend = document.getElementById("trend");
+        trend.textContent = t.word;
+        if (t.color) trend.style.color = t.color;
         document.getElementById("plain").textContent = t.plain || "This is the chance the weather at the pad is good enough to launch.";
         draw();
         document.getElementById("status").textContent = "Last weather update " + ctClock(latest.generatedAtMs) + " Central.";
