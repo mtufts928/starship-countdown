@@ -152,13 +152,13 @@
 
 
     <hr class="rule" />
-    <h2>Weather chance today, plus the forecast</h2>
-    <p class="when">Each bar is one hour. Read the number on the bar. A taller bar means a better chance. Blue bars are earlier readings of the chance that the weather will be good at launch. The bright blue bar is the latest reading. Gold bars are the forecast for the hours still ahead. The outlined gold bar is the 3:00 PM launch hour. The chart is zoomed in, so the top line is 25%, not 100%.</p>
-    <svg id="chart" viewBox="0 0 720 280" role="img" aria-label="Bars showing the weather launch chance through today"></svg>
+    <h2>Mike's prediction today, plus the forecast</h2>
+    <p class="when">Each bar is one hour of Mike's prediction. Read the number on the bar. A taller bar means a better chance. Blue bars are earlier readings of Mike's prediction. The bright blue bar is the latest reading. Gold bars are Mike's prediction for the hours still ahead. The outlined gold bar is the 3:00 PM launch hour. The chart is zoomed in, so the top line is 50%, not 100%.</p>
+    <svg id="chart" viewBox="0 0 720 280" role="img" aria-label="Bars showing Mike's prediction through today"></svg>
     <hr class="rule" />
     <h2>Forecast for the launch</h2>
     <p id="forecastText">Loading the forecast…</p>
-    <p class="when">The gold bars on the chart above are these forecast percentages. A forecast can change.</p>
+    <p class="when">The gold bars on the chart above are Mike's prediction for the hours ahead. A forecast can change.</p>
     <p id="status"></p>
 
     <footer>
@@ -218,16 +218,38 @@
       return new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "2-digit", hour12: false }).format(new Date(ms));
     }
 
+    let predsData = null;
+
+    function mikeBlend(stageFraction, sx) {
+      return Math.round((0.6 * (sx / 100) + 0.4 * stageFraction) * 100);
+    }
+
+    function mikeHourlyToday() {
+      const sx = predsData && predsData.spacex ? predsData.spacex.percent : null;
+      const source = (predsData && Array.isArray(predsData.history) && predsData.history.length)
+        ? predsData.history
+        : points.map((p) => ({ t: p.t, percent: sx == null ? null : mikeBlend(p.pOpen, sx) }));
+      const buckets = new Map();
+      for (const p of source) {
+        if (!isToday(p.t) || p.percent == null) continue;
+        buckets.set(hourKey(p.t), p);
+      }
+      return Array.from(buckets.values());
+    }
+
     function draw() {
-      const past = hourlyToday().map((r) => ({ t: r.t, pct: Math.max(0, r.pOpen * 100), kind: "past" }));
+      const sx = predsData && predsData.spacex ? predsData.spacex.percent : null;
+      const past = mikeHourlyToday().map((r) => ({ t: r.t, pct: Math.max(0, r.percent), kind: "past" }));
       const lastPastHour = past.length ? Number(hourKey(past[past.length - 1].t)) : -1;
       const future = [];
-      for (const p of curve) {
-        if (!isToday(p.t)) continue;
-        const hr = Number(hourKey(p.t));
-        if (hr <= lastPastHour) continue;
-        if (p.t > CLOSE + 30 * 60 * 1000) continue;
-        future.push({ t: p.t, pct: Math.max(0, p.p * 100), kind: Math.abs(p.t - OPEN) < 5 * 60 * 1000 ? "launch" : "forecast" });
+      if (sx != null) {
+        for (const p of curve) {
+          if (!isToday(p.t)) continue;
+          const hr = Number(hourKey(p.t));
+          if (hr <= lastPastHour) continue;
+          if (p.t > CLOSE + 30 * 60 * 1000) continue;
+          future.push({ t: p.t, pct: Math.max(0, mikeBlend(p.p, sx)), kind: Math.abs(p.t - OPEN) < 5 * 60 * 1000 ? "launch" : "forecast" });
+        }
       }
       if (past.length) past[past.length - 1].kind = "latest";
       const rows = past.concat(future);
@@ -236,12 +258,14 @@
       const left = 42, right = 10, top = 16, bottom = 36;
       const plotW = W - left - right;
       const plotH = H - top - bottom;
-      const ceil = 25;
+      const peak = rows.reduce((m, r) => Math.max(m, r.pct), 0);
+      const ceil = peak > 50 ? 100 : 50;
       const n = Math.max(rows.length, 1);
       const gap = 8;
       const barW = Math.max(8, (plotW - gap * (n - 1)) / n);
       let out = "";
-      for (let v = 0; v <= ceil; v += 5) {
+      const step = ceil === 100 ? 20 : 10;
+      for (let v = 0; v <= ceil; v += step) {
         const y = top + plotH - (v / ceil) * plotH;
         out += `<line x1="${left}" x2="${W - right}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#1c2833" />`;
         out += `<text x="${left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#777" font-size="12">${v}%</text>`;
@@ -382,6 +406,7 @@
         const latest = await a.json();
         const hist = await b.json();
         const preds = c.ok ? await c.json() : null;
+        predsData = preds;
         points = hist.points || [];
         curve = (latest.charts && latest.charts.goCurve) || [];
         const pct = Math.round(latest.go.pOpen * 100);
