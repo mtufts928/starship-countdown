@@ -13,10 +13,10 @@
     "stageSepPAny": 0.12999,
     "rangeLow": 13,
     "rangeHigh": 45,
-    "stageSepGeneratedAtMs": 1797792252158,
+    "stageSepGeneratedAtMs": 1797792852584,
     "note": "A prediction for fun, not an official forecast. It counts SpaceX more, because SpaceX decides whether to launch. Copied SpaceX percentages and rain chances are left out."
   },
-  "updatedAt": "2026-12-20T12:53:31-06:00",
+  "updatedAt": "2026-12-20T13:03:34-06:00",
   "history": [
     {
       "t": 1797278428626,
@@ -5156,6 +5156,13 @@
     },
     {
       "t": 1797792252158,
+      "percent": 32,
+      "spacex": 45,
+      "stageSepPOpen": 0.12,
+      "stageSepPAny": 0.12999
+    },
+    {
+      "t": 1797792852584,
       "percent": 32,
       "spacex": 45,
       "stageSepPOpen": 0.12,
