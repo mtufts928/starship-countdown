@@ -7,23 +7,23 @@
     "text": "Teams are monitoring weather conditions which are currently 45% favorable for liftoff"
   },
   "ai": {
-    "percent": 53,
+    "percent": 51,
     "method": "Falcon history proxy of the 60% SpaceX and 40% StageSep blend",
-    "rawBlend": 35,
+    "rawBlend": 32,
     "proxy": {
       "source": "513 Florida Falcon 9 and Falcon Heavy launch windows, 2020-2026",
       "rule": "Share that launched among windows whose pre-launch favorable forecast was within 10 points of the blend",
       "sampleNearBlend": 45,
       "launchedNearBlend": 23
     },
-    "stageSepPOpen": 0.105,
-    "stageSepPAny": 0.20011,
-    "rangeLow": 20,
+    "stageSepPOpen": 0.099,
+    "stageSepPAny": 0.11766,
+    "rangeLow": 12,
     "rangeHigh": 45,
-    "stageSepGeneratedAtMs": 1797799452228,
+    "stageSepGeneratedAtMs": 1797800052633,
     "note": "A prediction for fun, not an official forecast. Starship has too few past attempts, so Florida Falcon launch history is used as the stand-in."
   },
-  "updatedAt": "2026-12-20T14:44:30-06:00",
+  "updatedAt": "2026-12-20T14:54:38-06:00",
   "history": [
     {
       "t": 1797278428626,
@@ -5262,6 +5262,14 @@
       "spacex": 45,
       "stageSepPOpen": 0.105,
       "stageSepPAny": 0.20011
+    },
+    {
+      "t": 1797800052633,
+      "percent": 32,
+      "proxyPercent": 51,
+      "spacex": 45,
+      "stageSepPOpen": 0.099,
+      "stageSepPAny": 0.11766
     }
   ]
 }
