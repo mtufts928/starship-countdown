@@ -328,8 +328,11 @@
       const label = document.querySelector(".label");
       if (updatesOff) {
         showClock("--:--:--");
+        caption.textContent = "";
+        caption.hidden = true;
         return;
       }
+      caption.hidden = false;
       if (now >= CLOSE) {
         showClock("00:00:00");
         caption.textContent = "The launch window has closed";
@@ -680,6 +683,8 @@
             stateEl.textContent = "Updates are off.";
             if (aiEl) aiEl.classList.remove("pulse");
             showClock("--:--:--");
+            const cap = document.getElementById("caption");
+            if (cap) { cap.textContent = ""; cap.hidden = true; }
           } else {
             stateEl.hidden = true;
             stateEl.textContent = "";
