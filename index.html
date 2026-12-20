@@ -142,10 +142,10 @@
       .trendline { font-size: 0.58rem; letter-spacing: 0.04em; }
       .trendline svg { width: 58px; height: 46px; }
     }
-    #aiPct.pulse { animation: mikePulse 3.2s ease-in-out infinite; }
+    #aiPct.pulse { animation: mikePulse 1.6s ease-in-out infinite; display: inline-block; }
     @keyframes mikePulse {
-      0%, 100% { opacity: 1; text-shadow: none; }
-      50% { opacity: 0.72; text-shadow: 0 0 16px rgba(125, 206, 160, 0.55); }
+      0%, 100% { opacity: 1; transform: scale(1); text-shadow: 0 0 4px rgba(125, 206, 160, 0.25); }
+      50% { opacity: 0.38; transform: scale(1.12); text-shadow: 0 0 22px rgba(125, 206, 160, 0.95), 0 0 40px rgba(125, 206, 160, 0.55); }
     }
     .checkedline {
       margin: 4px 0 0;
