@@ -223,56 +223,6 @@
     .rule { display: none; }
     @media (max-width: 400px) { .hourlab.odd { display: none; } }
   
-    @font-face {
-      font-family: "Nixie One";
-      src: url("fonts/NixieOne-Regular.ttf") format("truetype");
-      font-display: swap;
-    }
-    #countdown .nixie-row { display: inline-flex; align-items: flex-end; gap: 4px; }
-    #countdown .nixie {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 0.72em;
-      height: 1.28em;
-      vertical-align: bottom;
-    }
-    #countdown .nixie .ghost, #countdown .nixie .lit {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: "Nixie One", serif;
-      line-height: 1;
-      padding-bottom: 0.08em;
-    }
-    #countdown .nixie .ghost {
-      color: rgba(255, 150, 60, 0.13);
-      z-index: 1;
-      transform: translate(0.5px, 1px);
-    }
-    #countdown .nixie .ghost.g2 { transform: translate(-1px, -1px); color: rgba(255, 140, 50, 0.08); }
-    #countdown .nixie .lit {
-      color: #ff9a3c;
-      z-index: 2;
-      text-shadow:
-        0 0 1px #fff1d2,
-        0 0 4px #ffb15a,
-        0 0 10px #ff7a18,
-        0 0 18px rgba(255, 90, 0, 0.8);
-    }
-    #countdown .cdsep {
-      color: #ff9a3c;
-      text-shadow: 0 0 8px #ff7a18;
-      align-self: center;
-      margin-top: -0.2em;
-    }
-    @media (max-width: 639px) {
-      #countdown .nixie-row { gap: 2px; }
-    }
-
   </style>
 </head>
 <body>
@@ -784,30 +734,6 @@
         el.textContent = "Checked " + clock;
       }
     }
-
-    function nixieHTML(text) {
-      const ghosts = ["8", "2", "5"];
-      return '<span class="nixie-row">' + Array.from(text).map((ch, i) => {
-        const g1 = ghosts[i % ghosts.length];
-        const g2 = ghosts[(i + 1) % ghosts.length];
-        return '<span class="nixie"><span class="ghost">' + g1 + '</span><span class="ghost g2">' + g2 + '</span><span class="lit">' + ch + '</span></span>';
-      }).join("") + "</span>";
-    }
-    function dressCountdown() {
-      ["cdH", "cdM", "cdS"].forEach((id) => {
-        const el = document.getElementById(id);
-        if (!el || el.querySelector(".nixie-row")) return;
-        const text = el.textContent.trim();
-        if (!text) return;
-        el.innerHTML = nixieHTML(text);
-      });
-    }
-    const nixieObserver = new MutationObserver(dressCountdown);
-    ["cdH", "cdM", "cdS"].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) nixieObserver.observe(el, { childList: true, characterData: true, subtree: true });
-    });
-    dressCountdown();
 
     tick();
     setInterval(tick, 1000);
