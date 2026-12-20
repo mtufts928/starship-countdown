@@ -87,7 +87,7 @@
     #aiPct { color: #7dcea0; }
     #pOpen { color: #f0b429; }
     .trendline { margin: 6px 0 0; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: #9aa7b2; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-    .trendline svg { display: block; width: 44px; height: 40px; margin: 0; }
+    .trendline svg { display: block; width: 84px; height: 66px; margin: 0; }
     .trendword { display: block; }
 
     .tech {
@@ -401,7 +401,16 @@
       const mid = segmentEnd(x0, y0, parts.earlier, len);
       const end = segmentEnd(mid.x, mid.y, parts.later, len);
       const stroke = color || "#9ec9e6";
-      return `<svg class="trendsym" width="44" height="40" viewBox="0 0 44 40" aria-hidden="true"><polyline points="${x0},${y0} ${mid.x.toFixed(1)},${mid.y.toFixed(1)} ${end.x.toFixed(1)},${end.y.toFixed(1)}" fill="none" stroke="${stroke}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${mid.x.toFixed(1)}" cy="${mid.y.toFixed(1)}" r="2.1" fill="${stroke}"/></svg>`;
+      const dir = parts.later === "up" ? [-Math.PI / 4, 1] : parts.later === "down" ? [Math.PI / 4, 1] : [0, 1];
+      const ang = dir[0];
+      const tipX = end.x + Math.cos(ang) * 7;
+      const tipY = end.y + Math.sin(ang) * 7;
+      const backX = tipX - Math.cos(ang) * 7;
+      const backY = tipY - Math.sin(ang) * 7;
+      const px = -Math.sin(ang) * 3.6;
+      const py = Math.cos(ang) * 3.6;
+      const arrow = `<polygon points="${tipX.toFixed(1)},${tipY.toFixed(1)} ${(backX + px).toFixed(1)},${(backY + py).toFixed(1)} ${(backX - px).toFixed(1)},${(backY - py).toFixed(1)}" fill="${stroke}"/>`;
+      return `<svg class="trendsym" width="56" height="44" viewBox="0 0 52 44" aria-hidden="true"><polyline points="${x0},${y0} ${mid.x.toFixed(1)},${mid.y.toFixed(1)} ${end.x.toFixed(1)},${end.y.toFixed(1)}" fill="none" stroke="${stroke}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${mid.x.toFixed(1)}" cy="${mid.y.toFixed(1)}" r="2.1" fill="${stroke}"/>${arrow}</svg>`;
     }
 
     function setTrend(el, word, color, parts) {
