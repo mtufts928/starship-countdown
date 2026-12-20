@@ -1,0 +1,17 @@
+{
+  "spacex": {
+    "percent": 45,
+    "postedAt": "2026-12-20T17:40:16Z",
+    "postedLabel": "11:40 AM Central",
+    "url": "https://x.com/SpaceX/status/2134705458241806509",
+    "text": "Teams are monitoring weather conditions which are currently 45% favorable for liftoff"
+  },
+  "ai": {
+    "percent": 32,
+    "method": "60% SpaceX and 40% StageSep weather chance at window open",
+    "stageSepPOpen": 0.126,
+    "stageSepGeneratedAtMs": 1797788652667,
+    "note": "An estimate, not an official forecast. It gives SpaceX more weight because SpaceX decides whether to launch."
+  },
+  "updatedAt": "2026-12-20T11:47:32-06:00"
+}

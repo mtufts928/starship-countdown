@@ -82,6 +82,15 @@
     footer { margin-top: 22px; color: #7a7a7a; font-size: 0.78rem; line-height: 1.5; }
     a { color: #cfcfcf; }
     #status { margin: 8px 0 0; color: #7a7a7a; font-size: 0.78rem; }
+
+    .preds { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 10px; }
+    @media (min-width: 640px) { .preds { grid-template-columns: 1fr 1fr; } }
+    .pred { border: 1px solid #1c2833; padding: 12px 14px 14px; }
+    .pred .who { margin: 0; color: #8d8d8d; font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; }
+    .pred .num { margin: 6px 0 0; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: clamp(2.2rem, 10vw, 3.2rem); line-height: 1; }
+    .pred.spacex .num { color: #e8f4ff; }
+    .pred.ai .num { color: #7dcea0; }
+    .pred .note { margin: 8px 0 0; color: #cfcfcf; font-size: 0.98rem; line-height: 1.4; }
     #forecastText { margin: 8px 0 0; color: #e7d7a8; font-size: 1.05rem; line-height: 1.45; }
     .hourlist { list-style: none; margin: 12px 0 0; padding: 0; }
     .hourlist li {
@@ -109,12 +118,28 @@
     <p class="when">Today, Sunday, Dec 20. They can try between 3:00 and 4:15 PM Central.</p>
 
     <hr class="rule" />
-    <p class="label">Chance the weather is good enough to launch</p>
+    <p class="label">Weather model chance</p>
     <div class="chance">
       <div id="pOpen">—</div>
       <p id="trend"></p>
     </div>
     <p id="plain">Loading the latest weather odds…</p>
+
+
+    <hr class="rule" />
+    <h2>SpaceX and an AI estimate</h2>
+    <div class="preds">
+      <div class="pred spacex">
+        <p class="who">SpaceX says</p>
+        <p class="num" id="spacexPct">—</p>
+        <p class="note" id="spacexNote">Loading SpaceX's weather chance…</p>
+      </div>
+      <div class="pred ai">
+        <p class="who">AI estimate</p>
+        <p class="num" id="aiPct">—</p>
+        <p class="note" id="aiNote">Loading the estimate…</p>
+      </div>
+    </div>
 
     <hr class="rule" />
     <h2>Weather chance today, plus the forecast</h2>
@@ -276,15 +301,38 @@
       void rows;
     }
 
+    function showPreds(preds) {
+      const sx = document.getElementById("spacexPct");
+      const sxn = document.getElementById("spacexNote");
+      const ai = document.getElementById("aiPct");
+      const ain = document.getElementById("aiNote");
+      if (!preds || !preds.spacex || preds.spacex.percent == null) {
+        sx.textContent = "—";
+        sxn.textContent = "SpaceX has not posted a weather chance that this page has saved.";
+      } else {
+        sx.textContent = Math.round(preds.spacex.percent) + "%";
+        sxn.textContent = "SpaceX posted this at " + preds.spacex.postedLabel + ". It is their own weather chance, not the weather model's.";
+      }
+      if (!preds || !preds.ai || preds.ai.percent == null) {
+        ai.textContent = "—";
+        ain.textContent = "The estimate is not available yet.";
+      } else {
+        ai.textContent = Math.round(preds.ai.percent) + "%";
+        ain.textContent = "This estimate mixes the two numbers. It counts SpaceX more, because SpaceX decides whether to launch. It is an estimate, not an official forecast.";
+      }
+    }
+
     async function load() {
       try {
-        const [a, b] = await Promise.all([
+        const [a, b, c] = await Promise.all([
           fetch("latest.json", { cache: "no-store" }),
-          fetch("history.json", { cache: "no-store" })
+          fetch("history.json", { cache: "no-store" }),
+          fetch("predictions.json", { cache: "no-store" })
         ]);
         if (!a.ok || !b.ok) throw new Error("missing");
         const latest = await a.json();
         const hist = await b.json();
+        const preds = c.ok ? await c.json() : null;
         points = hist.points || [];
         curve = (latest.charts && latest.charts.goCurve) || [];
         const pct = Math.round(latest.go.pOpen * 100);
@@ -296,6 +344,7 @@
         document.getElementById("plain").textContent = t.plain || "This is the chance the weather at the pad is good enough to launch.";
         draw();
         showForecast(latest);
+        showPreds(preds);
         document.getElementById("status").textContent = "Last weather update " + ctClock(latest.generatedAtMs) + " Central.";
       } catch (e) {
         document.getElementById("plain").textContent = "The weather odds could not be loaded. The countdown still works.";
