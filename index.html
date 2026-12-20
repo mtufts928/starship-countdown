@@ -651,9 +651,9 @@
     async function load() {
       try {
         const [a, b, c] = await Promise.all([
-          fetch("latest.json", { cache: "no-store" }),
-          fetch("history.json", { cache: "no-store" }),
-          fetch("predictions.json", { cache: "no-store" })
+          fetch("latest.json?t=" + Date.now(), { cache: "no-store" }),
+          fetch("history.json?t=" + Date.now(), { cache: "no-store" }),
+          fetch("predictions.json?t=" + Date.now(), { cache: "no-store" })
         ]);
         if (!a.ok || !b.ok) throw new Error("missing");
         const latest = await a.json();
@@ -741,7 +741,7 @@
     setInterval(checkedClock, 1000);
     setInterval(paintAges, 15000);
     load();
-    setInterval(load, 60000);
+    setInterval(load, 30000);
   </script>
 </body>
 </html>
