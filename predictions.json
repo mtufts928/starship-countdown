@@ -9,21 +9,21 @@
   "ai": {
     "percent": 51,
     "method": "Falcon history proxy of the 60% SpaceX and 40% StageSep blend",
-    "rawBlend": 32,
+    "rawBlend": 34,
     "proxy": {
       "source": "513 Florida Falcon 9 and Falcon Heavy launch windows, 2020-2026",
       "rule": "Share that launched among windows whose pre-launch favorable forecast was within 10 points of the blend",
       "sampleNearBlend": 45,
       "launchedNearBlend": 23
     },
-    "stageSepPOpen": 0.12,
-    "stageSepPAny": 0.12999,
-    "rangeLow": 13,
+    "stageSepPOpen": 0.079,
+    "stageSepPAny": 0.1766,
+    "rangeLow": 18,
     "rangeHigh": 45,
-    "stageSepGeneratedAtMs": 1797796451490,
+    "stageSepGeneratedAtMs": 1797797052475,
     "note": "A prediction for fun, not an official forecast. Starship has too few past attempts, so Florida Falcon launch history is used as the stand-in."
   },
-  "updatedAt": "2026-12-20T13:55:19-06:00",
+  "updatedAt": "2026-12-20T14:05:22-06:00",
   "history": [
     {
       "t": 1797278428626,
@@ -5222,6 +5222,14 @@
       "spacex": 45,
       "stageSepPOpen": 0.12,
       "stageSepPAny": 0.12999
+    },
+    {
+      "t": 1797797052475,
+      "percent": 34,
+      "proxyPercent": 51,
+      "spacex": 45,
+      "stageSepPOpen": 0.079,
+      "stageSepPAny": 0.1766
     }
   ]
 }
