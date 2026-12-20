@@ -69,6 +69,12 @@
       letter-spacing: 0.04em;
       text-transform: uppercase;
     }
+    #mikeTrend {
+      margin: 0;
+      font-size: 1.05rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
     #plain { margin: 12px 0 0; color: #cfcfcf; font-size: 1.05rem; line-height: 1.45; }
     h2 {
       margin: 0 0 6px;
@@ -121,7 +127,10 @@
       </div>
       <div class="pred ai">
         <p class="who">Mike's prediction</p>
-        <p class="num" id="aiPct">—</p>
+        <div class="chance">
+          <p class="num" id="aiPct">—</p>
+          <p id="mikeTrend"></p>
+        </div>
         <p class="note" id="aiNote">Loading the estimate…</p>
       </div>
     </div>
@@ -302,6 +311,44 @@
       void rows;
     }
 
+    function mikeHistory(preds) {
+      if (preds && Array.isArray(preds.history) && preds.history.length) return preds.history;
+      const sx = preds && preds.spacex ? preds.spacex.percent : null;
+      if (sx == null) return [];
+      return points.map((p) => ({
+        t: p.t,
+        percent: Math.round((0.6 * (sx / 100) + 0.4 * p.pOpen) * 100)
+      }));
+    }
+
+    function mikeTrend(preds) {
+      const rows = mikeHistory(preds).filter((p) => isToday(p.t));
+      if (rows.length < 2) return { word: "", plain: "", color: "" };
+      const now = rows[rows.length - 1];
+      const hourAgoTarget = now.t - 60 * 60 * 1000;
+      let earlier = rows[0];
+      for (const p of rows) {
+        if (p.t <= hourAgoTarget) earlier = p;
+      }
+      const a = earlier.percent;
+      const b = now.percent;
+      const diff = b - a;
+      let word = "Holding steady";
+      let plain = "Over the last hour Mike's prediction has stayed about the same.";
+      let color = "#7eb6d9";
+      if (diff >= 2) {
+        word = "Trending up";
+        plain = "Over the last hour Mike's prediction has gone up.";
+        color = "#5dca8a";
+      } else if (diff <= -2) {
+        word = "Trending down";
+        plain = "Over the last hour Mike's prediction has gone down.";
+        color = "#e07a5f";
+      }
+      plain += " It was " + Math.round(a) + "% around " + ctClock(earlier.t) + " Central, and it is " + Math.round(b) + "% now.";
+      return { word, plain, color };
+    }
+
     function showPreds(preds) {
       const sx = document.getElementById("spacexPct");
       const sxn = document.getElementById("spacexNote");
@@ -321,6 +368,11 @@
         ai.textContent = Math.round(preds.ai.percent) + "%";
         ain.textContent = "This estimate mixes the two numbers. It counts SpaceX more, because SpaceX decides whether to launch. It is an estimate, not an official forecast.";
       }
+      const mt = mikeTrend(preds);
+      const mikeTrendEl = document.getElementById("mikeTrend");
+      mikeTrendEl.textContent = mt.word;
+      if (mt.color) mikeTrendEl.style.color = mt.color;
+      if (mt.plain) ain.textContent = mt.plain + " " + ain.textContent;
     }
 
     async function load() {
