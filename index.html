@@ -222,6 +222,92 @@
     #status { margin: 8px 0 0; color: #9aa7b2; font-size: 0.8rem; }
     .rule { display: none; }
     @media (max-width: 400px) { .hourlab.odd { display: none; } }
+  
+    @font-face {
+      font-family: "Nixie One";
+      src: url("fonts/NixieOne-Regular.ttf") format("truetype");
+      font-display: swap;
+    }
+    #countdown .nixie-row { display: inline-flex; align-items: flex-end; gap: 4px; }
+    #countdown .nixie {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 0.72em;
+      height: 1.28em;
+      border-radius: 46% 46% 18% 18% / 28% 28% 10% 10%;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.22), rgba(255,255,255,0.02) 18%, rgba(0,0,0,0.15) 78%, rgba(255,210,160,0.10)),
+        radial-gradient(70% 55% at 50% 42%, rgba(90, 38, 10, 0.35), rgba(6, 4, 3, 0.96) 72%);
+      border: 1px solid rgba(232, 214, 190, 0.42);
+      box-shadow:
+        inset 2px 0 0 rgba(255,255,255,0.18),
+        inset -3px 0 8px rgba(0,0,0,0.45),
+        inset 0 8px 10px rgba(255,255,255,0.08),
+        inset 0 -14px 16px rgba(0,0,0,0.55),
+        0 6px 0 #1a120c,
+        0 8px 10px rgba(0,0,0,0.55);
+      overflow: hidden;
+      vertical-align: bottom;
+    }
+    #countdown .nixie::before {
+      content: "";
+      position: absolute;
+      inset: 8% 10% 14%;
+      background:
+        repeating-linear-gradient(90deg, rgba(210,190,160,0.16) 0 1px, transparent 1px 5px),
+        repeating-linear-gradient(0deg, rgba(210,190,160,0.10) 0 1px, transparent 1px 6px);
+      pointer-events: none;
+      z-index: 3;
+      mix-blend-mode: screen;
+    }
+    #countdown .nixie::after {
+      content: "";
+      position: absolute;
+      left: 12%;
+      right: 12%;
+      bottom: 0;
+      height: 11%;
+      background: linear-gradient(#2a2118, #0c0907);
+      border-top: 1px solid rgba(255,180,90,0.25);
+      z-index: 4;
+    }
+    #countdown .nixie .ghost, #countdown .nixie .lit {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Nixie One", serif;
+      line-height: 1;
+      padding-bottom: 0.08em;
+    }
+    #countdown .nixie .ghost {
+      color: rgba(255, 150, 60, 0.13);
+      z-index: 1;
+      transform: translate(0.5px, 1px);
+    }
+    #countdown .nixie .ghost.g2 { transform: translate(-1px, -1px); color: rgba(255, 140, 50, 0.08); }
+    #countdown .nixie .lit {
+      color: #ff9a3c;
+      z-index: 2;
+      text-shadow:
+        0 0 1px #fff1d2,
+        0 0 4px #ffb15a,
+        0 0 10px #ff7a18,
+        0 0 18px rgba(255, 90, 0, 0.8);
+    }
+    #countdown .cdsep {
+      color: #ff9a3c;
+      text-shadow: 0 0 8px #ff7a18;
+      align-self: center;
+      margin-top: -0.2em;
+    }
+    @media (max-width: 639px) {
+      #countdown .nixie-row { gap: 2px; }
+    }
+
   </style>
 </head>
 <body>
@@ -231,8 +317,8 @@
       <h1>Starship</h1>
       <p class="label">Time until launch</p>
       <div id="countdown"><span class="cdgrp"><span class="cddig" id="cdH">--</span><span class="cdunit">Hours</span></span><span class="cdsep">:</span><span class="cdgrp"><span class="cddig" id="cdM">--</span><span class="cdunit">Minutes</span></span><span class="cdsep">:</span><span class="cdgrp"><span class="cddig" id="cdS">--</span><span class="cdunit">Seconds</span></span></div>
-      <p id="caption">Counting down to 3:00 PM Central</p>
-      <p class="when">Today, Sunday, Dec 20. They can try between 3:00 and 4:15 PM Central.</p>
+      <p id="caption">Counting down to 3:10 PM Central</p>
+      <p class="when">Today, Sunday, Dec 20. SpaceX is targeting 3:10 PM Central. The window still runs until 4:15 PM Central.</p>
 
       <div class="simple">
         <div>
@@ -304,7 +390,7 @@
     </section>
   </main>
   <script>
-    const OPEN = Date.parse("2026-12-20T21:00:00Z");
+    const OPEN = Date.parse("2026-12-20T21:10:00Z");
     const CLOSE = Date.parse("2026-12-20T22:15:00Z");
     let points = [];
 
@@ -331,7 +417,7 @@
         caption.textContent = "The window is open. Time left until 4:15 PM Central";
       } else {
         showClock(hms(OPEN - now));
-        caption.textContent = "Counting down to 3:00 PM Central";
+        caption.textContent = "Counting down to 3:10 PM Central";
       }
     }
 
@@ -733,6 +819,31 @@
         el.textContent = "Checked " + clock;
       }
     }
+
+    function nixieHTML(text) {
+      const ghosts = ["8", "2", "5"];
+      return '<span class="nixie-row">' + Array.from(text).map((ch, i) => {
+        const g1 = ghosts[i % ghosts.length];
+        const g2 = ghosts[(i + 1) % ghosts.length];
+        return '<span class="nixie"><span class="ghost">' + g1 + '</span><span class="ghost g2">' + g2 + '</span><span class="lit">' + ch + '</span></span>';
+      }).join("") + "</span>";
+    }
+    function dressCountdown() {
+      ["cdH", "cdM", "cdS"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el || el.querySelector(".nixie-row")) return;
+        const text = el.textContent.trim();
+        if (!text) return;
+        el.innerHTML = nixieHTML(text);
+      });
+    }
+    const nixieObserver = new MutationObserver(dressCountdown);
+    ["cdH", "cdM", "cdS"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) nixieObserver.observe(el, { childList: true, characterData: true, subtree: true });
+    });
+    dressCountdown();
+
     tick();
     setInterval(tick, 1000);
     checkedClock();
