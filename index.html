@@ -236,7 +236,7 @@
       <div id="countdown"><span class="cdgrp"><span class="cddig" id="cdH">--</span><span class="cdunit">Hours</span></span><span class="cdsep">:</span><span class="cdgrp"><span class="cddig" id="cdM">--</span><span class="cdunit">Minutes</span></span><span class="cdsep">:</span><span class="cdgrp"><span class="cddig" id="cdS">--</span><span class="cdunit">Seconds</span></span></div>
       <p id="caption">Counting down to 3:10 PM Central</p>
       <p id="scrubReason" class="scrubreason" hidden>Scrubbed for a ground support equipment issue, not weather.</p>
-      <p class="when">Today, Sunday, Dec 20. SpaceX is targeting 3:10 PM Central. The window still runs until 4:15 PM Central.</p>
+      <p class="when">Next attempt: Monday, Dec 21, 3:00 PM Central.</p>
       <p id="updatesState" class="updatesstate" hidden></p>
 
       <div class="simple">
@@ -310,6 +310,7 @@
   <script>
     const OPEN = Date.parse("2026-12-20T21:10:00Z");
     const CLOSE = Date.parse("2026-12-20T22:15:00Z");
+    const NEXT_OPEN = Date.parse("2026-12-21T21:00:00Z");
     let points = [];
 
     function pad(n) { return String(n).padStart(2, "0"); }
@@ -329,9 +330,9 @@
       const caption = document.getElementById("caption");
       const label = document.querySelector(".label");
       if (updatesOff) {
-        showClock("--:--:--");
-        caption.textContent = "";
-        caption.hidden = true;
+        showClock(hms(NEXT_OPEN - now));
+        caption.hidden = false;
+        caption.textContent = "Counting down to tomorrow, 3:00 PM Central";
         const scrub = document.getElementById("scrubReason");
         if (scrub) scrub.hidden = false;
         return;
@@ -688,9 +689,9 @@
             stateEl.hidden = false;
             stateEl.textContent = "Updates are off.";
             if (aiEl) aiEl.classList.remove("pulse");
-            showClock("--:--:--");
+            showClock(hms(NEXT_OPEN - Date.now()));
             const cap = document.getElementById("caption");
-            if (cap) { cap.textContent = ""; cap.hidden = true; }
+            if (cap) { cap.hidden = false; cap.textContent = "Counting down to tomorrow, 3:00 PM Central"; }
             const scrub = document.getElementById("scrubReason");
             if (scrub) scrub.hidden = false;
           } else {
