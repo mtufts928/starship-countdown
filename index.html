@@ -86,7 +86,9 @@
     #spacexPct { color: #e8f4ff; }
     #aiPct { color: #7dcea0; }
     #pOpen { color: #f0b429; }
-    .trendline { margin: 4px 0 0; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: #9aa7b2; }
+    .trendline { margin: 6px 0 0; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: #9aa7b2; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .trendline svg { display: block; width: 44px; height: 40px; margin: 0; }
+    .trendword { display: block; }
 
     .tech {
       margin-top: 36px;
@@ -359,6 +361,64 @@
       svg.innerHTML = out;
     }
 
+
+    function slopeOf(a, b) {
+      const diff = b - a;
+      if (diff >= 2) return "up";
+      if (diff <= -2) return "down";
+      return "flat";
+    }
+
+    function valueAt(series, target) {
+      let best = series[0];
+      for (const p of series) {
+        if (p.t <= target) best = p;
+      }
+      return best;
+    }
+
+    function twoPart(series) {
+      if (!series || series.length < 2) return null;
+      const now = series[series.length - 1];
+      const midT = now.t - 60 * 60 * 1000;
+      const startT = now.t - 2 * 60 * 60 * 1000;
+      const start = valueAt(series, startT);
+      const mid = valueAt(series, midT);
+      return { earlier: slopeOf(start.v, mid.v), later: slopeOf(mid.v, now.v) };
+    }
+
+    function segmentEnd(x, y, dir, len) {
+      if (dir === "up") return { x: x + len, y: y - len };
+      if (dir === "down") return { x: x + len, y: y + len };
+      return { x: x + len, y: y };
+    }
+
+    function trendSymbol(parts, color) {
+      if (!parts) return "";
+      const len = 16;
+      const x0 = 4;
+      const y0 = 22;
+      const mid = segmentEnd(x0, y0, parts.earlier, len);
+      const end = segmentEnd(mid.x, mid.y, parts.later, len);
+      const stroke = color || "#9ec9e6";
+      return `<svg class="trendsym" width="44" height="40" viewBox="0 0 44 40" aria-hidden="true"><polyline points="${x0},${y0} ${mid.x.toFixed(1)},${mid.y.toFixed(1)} ${end.x.toFixed(1)},${end.y.toFixed(1)}" fill="none" stroke="${stroke}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${mid.x.toFixed(1)}" cy="${mid.y.toFixed(1)}" r="2.1" fill="${stroke}"/></svg>`;
+    }
+
+    function setTrend(el, word, color, parts) {
+      el.innerHTML = trendSymbol(parts, color) + `<span class="trendword"></span>`;
+      el.querySelector(".trendword").textContent = word || "";
+      if (color) el.style.color = color;
+    }
+
+    function weatherSeries() {
+      return points.filter((p) => isToday(p.t) && p.pOpen != null).map((p) => ({ t: p.t, v: p.pOpen * 100 }));
+    }
+
+    function mikeSeries() {
+      const src = (predsData && Array.isArray(predsData.history)) ? predsData.history : [];
+      return src.filter((p) => isToday(p.t) && p.percent != null).map((p) => ({ t: p.t, v: proxyOf(p.percent) }));
+    }
+
     function trendWords() {
       const today = points.filter((p) => isToday(p.t));
       if (today.length < 2) return { word: "", plain: "" };
@@ -477,8 +537,7 @@
       }
       const mt = mikeTrend(preds);
       const mikeTrendEl = document.getElementById("mikeTrend");
-      mikeTrendEl.textContent = mt.word;
-      if (mt.color) mikeTrendEl.style.color = mt.color;
+      setTrend(mikeTrendEl, mt.word, mt.color, twoPart(mikeSeries()));
       if (mt.plain) ain.textContent = mt.plain + " " + ain.textContent;
     }
 
@@ -504,8 +563,7 @@
         if (mon) mon.textContent = pct + "%";
         const t = trendWords();
         const trend = document.getElementById("trend");
-        trend.textContent = t.word;
-        if (t.color) trend.style.color = t.color;
+        setTrend(trend, t.word, t.color, twoPart(weatherSeries()));
         document.getElementById("plain").textContent = t.plain || "This is the chance the weather at the pad is good enough to launch.";
         draw();
         showForecast(latest);
