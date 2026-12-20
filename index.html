@@ -707,12 +707,15 @@
         const t = Date.parse(preds.spacex.postedAt);
         if (!Number.isNaN(t)) ageTimes.spacex = t;
       }
-      if (preds && preds.updatedAt) {
-        const t = Date.parse(preds.updatedAt);
-        if (!Number.isNaN(t)) ageTimes.mike = t;
-      } else if (preds && Array.isArray(preds.history) && preds.history.length) {
-        ageTimes.mike = preds.history[preds.history.length - 1].t;
+      // Age is how old the prediction's inputs are, not when this page last checked.
+      const inputTimes = [];
+      if (preds && preds.spacex && preds.spacex.postedAt) {
+        const sxTime = Date.parse(preds.spacex.postedAt);
+        if (!Number.isNaN(sxTime)) inputTimes.push(sxTime);
       }
+      if (preds && preds.ai && preds.ai.stageSepGeneratedAtMs) inputTimes.push(preds.ai.stageSepGeneratedAtMs);
+      else if (latest && latest.generatedAtMs) inputTimes.push(latest.generatedAtMs);
+      if (inputTimes.length) ageTimes.mike = Math.max.apply(null, inputTimes);
       if (latest && latest.generatedAtMs) ageTimes.weather = latest.generatedAtMs;
       paintAges();
     }
