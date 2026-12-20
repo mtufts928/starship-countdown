@@ -670,7 +670,7 @@
         const wind = String(launch.wind || "").replace(/\b(NNE|ENE|ESE|SSE|SSW|WSW|WNW|NNW|NE|SE|SW|NW|N|E|S|W)\b/, (m) => "from the " + (dirs[m] || m));
         box.textContent = "At 3:00 PM at the launch site, the forecast is " + launch.shortForecast.toLowerCase() + ", about " + Math.round(launch.tempF) + " degrees, with wind " + wind + ".";
       } else {
-        box.textContent = "The hour-by-hour weather forecast for the launch site was not in this update.";
+        // Monday forecast is written in the page. Do not replace it with Sunday's saved hours.
       }
       const now = Date.now();
       const start = now - 60 * 60 * 1000;
