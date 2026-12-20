@@ -3,6 +3,21 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var fresh = Number(params.get("fresh"));
+      var now = Date.now();
+      if (!fresh || now - fresh > 15000 || fresh - now > 60000) {
+        params.set("fresh", String(now));
+        location.replace(location.pathname + "?" + params.toString() + location.hash);
+      }
+    })();
+  </script>
+
   <meta name="robots" content="noindex" />
   <title>Starship Flight 16</title>
   <style>
