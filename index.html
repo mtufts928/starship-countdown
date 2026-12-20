@@ -47,28 +47,56 @@
       letter-spacing: 0.04em;
       line-height: 1;
     }
-    .units {
+    #countdown {
       display: flex;
       justify-content: center;
-      gap: 0;
-      margin: 8px auto 0;
-      max-width: 420px;
-      color: #9aa7b2;
-      font-size: 0.68rem;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
+      align-items: flex-start;
     }
-    .units span { flex: 1; }
+    .cdgrp {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .cddig {
+      display: block;
+      padding-left: 0.04em;
+    }
+    .cdsep { display: block; }
+    .cdunit {
+      display: block;
+      margin-top: 10px;
+      padding-left: 0.2em;
+      color: #8d9aa6;
+      font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: clamp(0.56rem, 2.3vw, 0.7rem);
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      line-height: 1;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
     #caption { margin: 14px 0 0; color: #d5dee6; font-size: 1.05rem; }
     .when { margin: 6px 0 0; color: #9aa7b2; font-size: 0.95rem; line-height: 1.45; }
     .simple {
       display: grid;
-      grid-template-columns: 1fr;
-      gap: 18px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
       margin: 32px 0 8px;
       text-align: center;
     }
-    @media (min-width: 640px) { .simple { grid-template-columns: 1fr 1fr 1fr; gap: 12px; } }
+    .simple > div {
+      min-width: 0;
+      padding: 14px 10px 16px;
+      border: 1px solid #1c2833;
+      border-radius: 12px;
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-row: span 4;
+      align-content: start;
+      justify-items: center;
+    }
+    .simple .topmeter { justify-self: stretch; }
+    @media (min-width: 640px) { .simple { gap: 12px; } }
     .simple .who {
       margin: 0;
       color: #9aa7b2;
@@ -76,13 +104,34 @@
       letter-spacing: 0.16em;
       text-transform: uppercase;
     }
+    @media (max-width: 639px) {
+      .simple { gap: 6px; }
+      .simple > div { padding: 10px 5px 12px; border-radius: 10px; }
+      .simple .who { font-size: 0.6rem; letter-spacing: 0.1em; line-height: 1.35; }
+    }
     .simple .num {
       margin: 6px 0 0;
       font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-      font-size: clamp(2.4rem, 10vw, 3.4rem);
+      font-size: clamp(2.2rem, 9vw, 3.4rem);
       line-height: 1;
       font-variant-numeric: tabular-nums;
     }
+    @media (min-width: 640px) {
+      .simple .num { font-size: 4.76rem; }
+    }
+    .topmeter {
+      height: 3px;
+      margin: 12px auto 0;
+      width: 100%;
+      max-width: 150px;
+      background: #1c2833;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .topfill { height: 100%; width: 0%; border-radius: 99px; }
+    .topfill.spacex { background: #e8f4ff; }
+    .topfill.mike { background: #7dcea0; }
+    .topfill.orig { background: #f0b429; }
     #spacexPct { color: #e8f4ff; }
     #aiPct { color: #7dcea0; }
     #pOpen { color: #f0b429; }
@@ -150,7 +199,7 @@
       <p class="kicker">Starbase · Flight 16</p>
       <h1>Starship</h1>
       <p class="label">Time until launch</p>
-      <div id="countdown">--:--:--</div>
+      <div id="countdown"><span class="cdgrp"><span class="cddig" id="cdH">--</span><span class="cdunit">Hours</span></span><span class="cdsep">:</span><span class="cdgrp"><span class="cddig" id="cdM">--</span><span class="cdunit">Minutes</span></span><span class="cdsep">:</span><span class="cdgrp"><span class="cddig" id="cdS">--</span><span class="cdunit">Seconds</span></span></div>
       <p id="caption">Counting down to 3:00 PM Central</p>
       <p class="when">Today, Sunday, Dec 20. They can try between 3:00 and 4:15 PM Central.</p>
 
@@ -158,15 +207,18 @@
         <div>
           <p class="who">SpaceX says</p>
           <p class="num" id="spacexPct">—</p>
+          <div class="topmeter" aria-hidden="true"><div class="topfill spacex" id="topMeterSx"></div></div>
         </div>
         <div>
           <p class="who">Mike's prediction</p>
           <p class="num" id="aiPct">—</p>
+          <div class="topmeter" aria-hidden="true"><div class="topfill mike" id="topMeterMike"></div></div>
           <p class="trendline" id="mikeTrend"></p>
         </div>
         <div>
           <p class="who">Weather model</p>
           <p class="num" id="pOpen">—</p>
+          <div class="topmeter" aria-hidden="true"><div class="topfill orig" id="topMeterOrig"></div></div>
           <p class="trendline" id="trend"></p>
         </div>
       </div>
@@ -226,19 +278,24 @@
       const total = Math.max(0, Math.floor(ms / 1000));
       return pad(Math.floor(total / 3600)) + ":" + pad(Math.floor((total % 3600) / 60)) + ":" + pad(total % 60);
     }
+    function showClock(text) {
+      const parts = text.split(":");
+      document.getElementById("cdH").textContent = parts[0];
+      document.getElementById("cdM").textContent = parts[1];
+      document.getElementById("cdS").textContent = parts[2];
+    }
     function tick() {
       const now = Date.now();
-      const clock = document.getElementById("countdown");
       const caption = document.getElementById("caption");
       const label = document.querySelector(".label");
       if (now >= CLOSE) {
-        clock.textContent = "00:00:00";
+        showClock("00:00:00");
         caption.textContent = "The launch window has closed";
       } else if (now >= OPEN) {
-        clock.textContent = hms(CLOSE - now);
+        showClock(hms(CLOSE - now));
         caption.textContent = "The window is open. Time left until 4:15 PM Central";
       } else {
-        clock.textContent = hms(OPEN - now);
+        showClock(hms(OPEN - now));
         caption.textContent = "Counting down to 3:00 PM Central";
       }
     }
@@ -522,6 +579,8 @@
         const ms = document.getElementById("meterSx");
         const msn = document.getElementById("meterSxN");
         if (ms) ms.style.width = Math.round(preds.spacex.percent) + "%";
+        const tsx = document.getElementById("topMeterSx");
+        if (tsx) tsx.style.width = Math.round(preds.spacex.percent) + "%";
         if (msn) msn.textContent = Math.round(preds.spacex.percent) + "%";
         sxn.textContent = "SpaceX posted this at " + preds.spacex.postedLabel + ". It is their own weather chance, not the weather model's.";
       }
@@ -533,6 +592,8 @@
         const mm = document.getElementById("meterMike");
         const mmn = document.getElementById("meterMikeN");
         if (mm) mm.style.width = Math.round(preds.ai.percent) + "%";
+        const tmk = document.getElementById("topMeterMike");
+        if (tmk) tmk.style.width = Math.round(preds.ai.percent) + "%";
         if (mmn) mmn.textContent = Math.round(preds.ai.percent) + "%";
         ain.textContent = "Mike's prediction starts as 60% of SpaceX's latest percentage plus 40% of the weather model's chance of at least one good hour between 3:00 and 4:15 PM. That blend is then replaced by how often Florida Falcon 9 and Falcon Heavy launches actually went when their weather forecast was about the same. Starship has too few past attempts, so Falcon is the stand-in. This is a prediction for fun, not an official forecast.";
       }
@@ -569,6 +630,8 @@
         const mo = document.getElementById("meterOrig");
         const mon = document.getElementById("meterOrigN");
         if (mo) mo.style.width = pct + "%";
+        const tmo = document.getElementById("topMeterOrig");
+        if (tmo) tmo.style.width = pct + "%";
         if (mon) mon.textContent = pct + "%";
         const t = trendWords();
         const trend = document.getElementById("trend");
