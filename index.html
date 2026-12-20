@@ -131,6 +131,7 @@
           <p class="num" id="aiPct">—</p>
           <p id="mikeTrend"></p>
         </div>
+        <p class="note" id="mikeRange">Loading the range…</p>
         <p class="note" id="aiNote">Loading the estimate…</p>
       </div>
     </div>
@@ -387,7 +388,15 @@
         ain.textContent = "The estimate is not available yet.";
       } else {
         ai.textContent = Math.round(preds.ai.percent) + "%";
-        ain.textContent = "This estimate mixes the two numbers. It counts SpaceX more, because SpaceX decides whether to launch. It is an estimate, not an official forecast.";
+        ain.textContent = "Mike's prediction is 60% of SpaceX's latest percentage plus 40% of the weather model's chance of at least one good hour between 3:00 and 4:15 PM. Pages that only repeat SpaceX, and plain rain chances, are left out. This is a prediction for fun, not an official forecast.";
+      }
+      const rangeEl = document.getElementById("mikeRange");
+      const low = preds && preds.ai && preds.ai.rangeLow != null ? Math.round(preds.ai.rangeLow) : null;
+      const high = preds && preds.ai && preds.ai.rangeHigh != null ? Math.round(preds.ai.rangeHigh) : null;
+      if (low == null || high == null) {
+        rangeEl.textContent = "";
+      } else {
+        rangeEl.textContent = "Range: " + low + "% to " + high + "%. The low end is the weather model's chance of a good hour in the window. The high end is SpaceX.";
       }
       const mt = mikeTrend(preds);
       const mikeTrendEl = document.getElementById("mikeTrend");

@@ -8,12 +8,15 @@
   },
   "ai": {
     "percent": 32,
-    "method": "60% SpaceX and 40% StageSep weather chance at window open",
+    "method": "60% SpaceX and 40% StageSep chance of at least one good hour in the launch window",
     "stageSepPOpen": 0.12,
+    "stageSepPAny": 0.12904,
+    "rangeLow": 13,
+    "rangeHigh": 45,
     "stageSepGeneratedAtMs": 1797791652169,
-    "note": "An estimate, not an official forecast. It gives SpaceX more weight because SpaceX decides whether to launch."
+    "note": "A prediction for fun, not an official forecast. It counts SpaceX more, because SpaceX decides whether to launch. Copied SpaceX percentages and rain chances are left out."
   },
-  "updatedAt": "2026-12-20T12:38:03-06:00",
+  "updatedAt": "2026-12-20T12:43:25-06:00",
   "history": [
     {
       "t": 1797278428626,
