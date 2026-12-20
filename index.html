@@ -322,30 +322,26 @@
     }
 
     function mikeTrend(preds) {
-      const rows = mikeHistory(preds).filter((p) => isToday(p.t));
-      if (rows.length < 2) return { word: "", plain: "", color: "" };
-      const now = rows[rows.length - 1];
-      const hourAgoTarget = now.t - 60 * 60 * 1000;
-      let earlier = rows[0];
-      for (const p of rows) {
-        if (p.t <= hourAgoTarget) earlier = p;
-      }
-      const a = earlier.percent;
-      const b = now.percent;
-      const diff = b - a;
+      const sx = preds && preds.spacex ? preds.spacex.percent : null;
+      const nowPct = preds && preds.ai ? preds.ai.percent : null;
+      if (sx == null || nowPct == null) return { word: "", plain: "", color: "" };
+      const launch = curve.find((p) => p.t === OPEN);
+      if (!launch || launch.p == null) return { word: "", plain: "", color: "" };
+      const predicted = Math.round((0.6 * (sx / 100) + 0.4 * launch.p) * 100);
+      const diff = predicted - nowPct;
       let word = "Holding steady";
-      let plain = "Over the last hour Mike's prediction has stayed about the same.";
+      let plain = "Predicted for 3:00 PM: " + predicted + "%. That is about the same as Mike's prediction now, so the trend is holding steady.";
       let color = "#7eb6d9";
       if (diff >= 2) {
-        word = "Trending up";
-        plain = "Over the last hour Mike's prediction has gone up.";
+        word = "Predicted up";
+        plain = "Predicted for 3:00 PM: " + predicted + "%. That is higher than Mike's prediction now, so the trend is up.";
         color = "#5dca8a";
       } else if (diff <= -2) {
-        word = "Trending down";
-        plain = "Over the last hour Mike's prediction has gone down.";
+        word = "Predicted down";
+        plain = "Predicted for 3:00 PM: " + predicted + "%. That is lower than Mike's prediction now, so the trend is down.";
         color = "#e07a5f";
       }
-      plain += " It was " + Math.round(a) + "% around " + ctClock(earlier.t) + " Central, and it is " + Math.round(b) + "% now.";
+      plain += " This uses the weather model's forecast for the launch hour, mixed with SpaceX's latest percentage the same way as Mike's prediction.";
       return { word, plain, color };
     }
 
