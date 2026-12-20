@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Starship Flight 16 countdown</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #0b1020;
+      color: #e8eefc;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      padding: 18px 14px 36px;
+    }
+    main { max-width: 920px; margin: 0 auto; }
+    h1 { font-size: 1.15rem; font-weight: 650; margin: 0 0 4px; letter-spacing: 0.02em; }
+    .sub { color: #9aabc8; font-size: 0.92rem; margin: 0 0 16px; }
+    .clock {
+      text-align: center;
+      padding: 18px 8px 16px;
+      border: 1px solid #243352;
+      border-radius: 16px;
+      background: #121a2e;
+    }
+    .clock .label { color: #9aabc8; font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; }
+    #countdown {
+      font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: clamp(2.6rem, 14vw, 5.4rem);
+      line-height: 1.05;
+      margin: 6px 0;
+      letter-spacing: 0.03em;
+    }
+    #caption { color: #c5d2ea; font-size: 1rem; }
+    .window { color: #8ea0bf; font-size: 0.88rem; margin-top: 6px; }
+    .odds {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .stat {
+      border: 1px solid #243352;
+      border-radius: 14px;
+      background: #121a2e;
+      padding: 12px;
+    }
+    .stat b { display: block; font-size: 1.8rem; font-variant-numeric: tabular-nums; }
+    .stat span { color: #9aabc8; font-size: 0.85rem; }
+    .risk { color: #c5d2ea; font-size: 0.95rem; margin: 0 0 14px; }
+    .tabs { display: flex; gap: 8px; margin: 8px 0 10px; }
+    button {
+      appearance: none;
+      border: 1px solid #34507a;
+      background: #16233c;
+      color: #e8eefc;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.95rem;
+    }
+    button[aria-pressed="true"] { background: #2d6cdf; border-color: #2d6cdf; }
+    h2 { font-size: 1.05rem; margin: 18px 0 6px; }
+    .note { color: #9aabc8; font-size: 0.88rem; margin: 0 0 8px; }
+    svg { width: 100%; height: auto; display: block; background: #121a2e; border: 1px solid #243352; border-radius: 14px; }
+    .legend { display: flex; gap: 16px; flex-wrap: wrap; color: #c5d2ea; font-size: 0.88rem; margin: 8px 0 0; }
+    .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+    footer { color: #8ea0bf; font-size: 0.82rem; margin-top: 18px; line-height: 1.45; }
+    a { color: #8cbcff; }
+    #status { color: #9aabc8; font-size: 0.85rem; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Starship Flight 16</h1>
+    <p class="sub">Countdown and StageSep weather-GO odds</p>
+
+    <section class="clock" aria-live="polite">
+      <div class="label">Countdown</div>
+      <div id="countdown">--:--:--</div>
+      <div id="caption">Until the window opens</div>
+      <div class="window">Window 3:00 PM to 4:15 PM CT, Sunday, Dec 20. Listed as no earlier than.</div>
+    </section>
+
+    <section class="odds">
+      <div class="stat"><b id="pOpen">—</b><span>Weather GO at window open</span></div>
+      <div class="stat"><b id="pAny">—</b><span>Chance of at least one GO hour</span></div>
+    </section>
+    <p class="risk" id="risk"></p>
+
+    <h2>How the odds have moved</h2>
+    <p class="note" id="chartNote">Each bar is one update. Taller means better weather odds.</p>
+    <div class="tabs">
+      <button type="button" id="tabToday" aria-pressed="true">Today</button>
+      <button type="button" id="tabWeek" aria-pressed="false">Since Monday</button>
+    </div>
+    <svg id="chart" viewBox="0 0 900 360" role="img" aria-label="Histogram of weather-GO odds over time"></svg>
+    <div class="legend">
+      <span><i class="sw" style="background:#4ea1ff"></i>GO at window open</span>
+      <span><i class="sw" style="background:#f0c14a"></i>At least one GO hour</span>
+    </div>
+    <p id="status">Loading the latest odds…</p>
+
+    <footer>
+      Odds come from <a href="https://stagesep.com/launch-probability/">StageSep’s Starship launch probability</a>, a weather-GO model for the Starbase pad, not a SpaceX launch probability. More charts are on that page. This page copies those numbers about every 10 minutes.
+    </footer>
+  </main>
+  <script>
+    const OPEN = Date.parse("2026-12-20T21:00:00Z");
+    const CLOSE = Date.parse("2026-12-20T22:15:00Z");
+    const CT = "America/Chicago";
+    let view = "today";
+    let historyPoints = [];
+    let latest = null;
+
+    function pad(n) { return String(n).padStart(2, "0"); }
+    function hms(ms) {
+      const total = Math.max(0, Math.floor(ms / 1000));
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      return pad(h) + ":" + pad(m) + ":" + pad(s);
+    }
+    function tick() {
+      const now = Date.now();
+      const clock = document.getElementById("countdown");
+      const caption = document.getElementById("caption");
+      if (now >= CLOSE) {
+        clock.textContent = "00:00:00";
+        caption.textContent = "The window closed at 4:15 PM CT";
+      } else if (now >= OPEN) {
+        clock.textContent = hms(CLOSE - now);
+        caption.textContent = "Window is open. Time left until 4:15 PM CT";
+      } else {
+        clock.textContent = hms(OPEN - now);
+        caption.textContent = "Until the window opens at 3:00 PM CT";
+      }
+    }
+
+    function ctParts(ms) {
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: CT, weekday: "short", month: "numeric", day: "numeric",
+        hour: "numeric", minute: "2-digit", hour12: true
+      }).formatToParts(new Date(ms));
+      const get = (t) => (parts.find((p) => p.type === t) || {}).value || "";
+      return { weekday: get("weekday"), day: get("day"), hour: get("hour"), minute: get("minute"), dayPeriod: get("dayPeriod") };
+    }
+    function ctHourKey(ms) {
+      const p = ctParts(ms);
+      return p.day + " " + p.hour + " " + p.dayPeriod;
+    }
+    function todayLabel(ms) {
+      const p = ctParts(ms);
+      return p.hour + ":" + p.minute;
+    }
+    function weekLabel(ms) {
+      const p = ctParts(ms);
+      return p.weekday + " " + p.hour + (p.dayPeriod === "AM" ? "a" : "p");
+    }
+    function isToday(ms) {
+      const p = new Intl.DateTimeFormat("en-CA", { timeZone: CT, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms));
+      return p === "2026-12-20";
+    }
+
+    function series() {
+      if (view === "today") {
+        return historyPoints.filter((p) => isToday(p.t)).map((p) => ({
+          t: p.t, open: p.pOpen * 100, any: p.pAny * 100, label: todayLabel(p.t)
+        }));
+      }
+      const buckets = new Map();
+      for (const p of historyPoints) buckets.set(ctHourKey(p.t), p);
+      return Array.from(buckets.values()).map((p) => ({
+        t: p.t, open: p.pOpen * 100, any: p.pAny * 100, label: weekLabel(p.t)
+      }));
+    }
+
+    function draw() {
+      const svg = document.getElementById("chart");
+      const rows = series();
+      const W = 900, H = 360;
+      const left = 46, right = 16, top = 18, bottom = 48;
+      const plotW = W - left - right;
+      const plotH = H - top - bottom;
+      const maxV = Math.max(25, ...rows.map((r) => Math.max(r.open, r.any)));
+      const ceil = Math.ceil(maxV / 5) * 5;
+      const n = Math.max(rows.length, 1);
+      const groupW = plotW / n;
+      const barW = Math.max(1.2, groupW * 0.36);
+      let out = "";
+      for (let v = 0; v <= ceil; v += 5) {
+        const y = top + plotH - (v / ceil) * plotH;
+        out += `<line x1="${left}" x2="${W - right}" y1="${y}" y2="${y}" stroke="#243352" />`;
+        out += `<text x="${left - 8}" y="${y + 4}" text-anchor="end" fill="#8ea0bf" font-size="13">${v}%</text>`;
+      }
+      rows.forEach((r, i) => {
+        const x = left + i * groupW;
+        const h1 = (r.open / ceil) * plotH;
+        const h2 = (r.any / ceil) * plotH;
+        const y1 = top + plotH - h1;
+        const y2 = top + plotH - h2;
+        out += `<rect x="${x + groupW * 0.12}" y="${y1}" width="${barW}" height="${h1}" fill="#4ea1ff"><title>${r.label}: ${r.open.toFixed(1)}% at window open</title></rect>`;
+        out += `<rect x="${x + groupW * 0.12 + barW + 1}" y="${y2}" width="${barW}" height="${h2}" fill="#f0c14a"><title>${r.label}: ${r.any.toFixed(1)}% at least one GO hour</title></rect>`;
+      });
+      const tickEvery = view === "today" ? 6 : 24;
+      rows.forEach((r, i) => {
+        if (i !== 0 && i !== rows.length - 1 && i % tickEvery !== 0) return;
+        const x = left + i * groupW + groupW / 2;
+        out += `<text x="${x}" y="${H - 16}" text-anchor="middle" fill="#8ea0bf" font-size="13">${r.label}</text>`;
+      });
+      svg.innerHTML = out;
+      document.getElementById("chartNote").textContent = view === "today"
+        ? "Each pair of bars is one StageSep update today, about every 10 minutes, Central time."
+        : "Each pair of bars is the last StageSep update in that hour, Central time, starting Monday, Dec 14.";
+    }
+
+    function pct(x) { return (x * 100).toFixed(1) + "%"; }
+
+    function showLatest() {
+      if (!latest) return;
+      document.getElementById("pOpen").textContent = pct(latest.go.pOpen);
+      document.getElementById("pAny").textContent = pct(latest.go.pAny);
+      const cloud = (latest.criteria || []).find((c) => c.id === "cloudDeck");
+      const when = new Date(latest.generatedAtMs).toLocaleString("en-US", { timeZone: CT, hour: "numeric", minute: "2-digit" });
+      let risk = "StageSep run as of " + when + " CT.";
+      if (cloud && typeof cloud.peak === "number") {
+        risk += " Thick cloud and ceiling violation risk: " + Math.round(cloud.peak * 100) + "%.";
+      }
+      if (latest.confidence && latest.confidence.label) risk += " Model confidence: " + latest.confidence.label.toLowerCase() + ".";
+      document.getElementById("risk").textContent = risk;
+    }
+
+    async function load() {
+      try {
+        const [a, b] = await Promise.all([
+          fetch("latest.json", { cache: "no-store" }),
+          fetch("history.json", { cache: "no-store" })
+        ]);
+        if (!a.ok || !b.ok) throw new Error("bad status");
+        latest = await a.json();
+        const hist = await b.json();
+        historyPoints = hist.points || [];
+        showLatest();
+        draw();
+        const when = new Date(latest.generatedAtMs).toLocaleString("en-US", { timeZone: CT, hour: "numeric", minute: "2-digit" });
+        document.getElementById("status").textContent = "Odds updated from the " + when + " CT StageSep run. This page checks for a newer copy every minute.";
+      } catch (err) {
+        document.getElementById("status").textContent = "Could not load the latest odds. The countdown still runs.";
+      }
+    }
+
+    document.getElementById("tabToday").addEventListener("click", () => {
+      view = "today";
+      document.getElementById("tabToday").setAttribute("aria-pressed", "true");
+      document.getElementById("tabWeek").setAttribute("aria-pressed", "false");
+      draw();
+    });
+    document.getElementById("tabWeek").addEventListener("click", () => {
+      view = "week";
+      document.getElementById("tabToday").setAttribute("aria-pressed", "false");
+      document.getElementById("tabWeek").setAttribute("aria-pressed", "true");
+      draw();
+    });
+
+    tick();
+    setInterval(tick, 1000);
+    load();
+    setInterval(load, 60000);
+  </script>
+</body>
+</html>
