@@ -220,6 +220,7 @@
     footer { margin-top: 16px; color: #9aa7b2; font-size: 0.8rem; line-height: 1.5; }
     a { color: #d5e4ee; }
     #status { margin: 8px 0 0; color: #9aa7b2; font-size: 0.8rem; }
+    .updatesstate { margin: 10px 0 0; color: #f0c36a; font-size: 0.95rem; }
     .rule { display: none; }
     @media (max-width: 400px) { .hourlab.odd { display: none; } }
   
@@ -234,6 +235,7 @@
       <div id="countdown"><span class="cdgrp"><span class="cddig" id="cdH">--</span><span class="cdunit">Hours</span></span><span class="cdsep">:</span><span class="cdgrp"><span class="cddig" id="cdM">--</span><span class="cdunit">Minutes</span></span><span class="cdsep">:</span><span class="cdgrp"><span class="cddig" id="cdS">--</span><span class="cdunit">Seconds</span></span></div>
       <p id="caption">Counting down to 3:10 PM Central</p>
       <p class="when">Today, Sunday, Dec 20. SpaceX is targeting 3:10 PM Central. The window still runs until 4:15 PM Central.</p>
+      <p id="updatesState" class="updatesstate" hidden></p>
 
       <div class="simple">
         <div>
@@ -649,15 +651,30 @@
 
     async function load() {
       try {
-        const [a, b, c] = await Promise.all([
+        const [a, b, c, auto] = await Promise.all([
           fetch("latest.json?t=" + Date.now(), { cache: "no-store" }),
           fetch("history.json?t=" + Date.now(), { cache: "no-store" }),
-          fetch("predictions.json?t=" + Date.now(), { cache: "no-store" })
+          fetch("predictions.json?t=" + Date.now(), { cache: "no-store" }),
+          fetch("automation.json?t=" + Date.now(), { cache: "no-store" })
         ]);
         if (!a.ok || !b.ok) throw new Error("missing");
         const latest = await a.json();
         const hist = await b.json();
         const preds = c.ok ? await c.json() : null;
+        const stateEl = document.getElementById("updatesState");
+        if (stateEl) {
+          let updatesOn = true;
+          if (auto && auto.ok) {
+            try { updatesOn = (await auto.json()).updatesOn !== false; } catch (e) {}
+          }
+          if (!updatesOn) {
+            stateEl.hidden = false;
+            stateEl.textContent = "Updates are off.";
+          } else {
+            stateEl.hidden = true;
+            stateEl.textContent = "";
+          }
+        }
         predsData = preds;
         points = hist.points || [];
         curve = (latest.charts && latest.charts.goCurve) || [];
