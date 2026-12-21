@@ -433,6 +433,9 @@
     const OPEN = Date.parse("2026-12-20T21:10:00Z");
     const CLOSE = Date.parse("2026-12-20T22:15:00Z");
     const NEXT_OPEN = Date.parse("2026-12-21T21:00:00Z");
+    let launchOpen = NEXT_OPEN;
+    let launchDay = "2026-12-21";
+    let captionText = "";
     let points = [];
 
     function pad(n) { return String(n).padStart(2, "0"); }
@@ -452,14 +455,14 @@
       const caption = document.getElementById("caption");
       const label = document.querySelector(".label");
       if (updatesOff) {
-        showClock(hms(NEXT_OPEN - now));
+        showClock(hms(launchOpen - now));
         caption.hidden = false;
-        caption.textContent = "Counting down to Monday, Dec 21, 3:00 PM Central";
+        caption.textContent = captionText || caption.textContent;
         return;
       }
       caption.hidden = false;
-      showClock(hms(NEXT_OPEN - now));
-      caption.textContent = "Counting down to Monday, Dec 21, 3:00 PM Central";
+      showClock(hms(launchOpen - now));
+      caption.textContent = captionText || caption.textContent;
     }
 
     function ctHour(ms) {
@@ -468,8 +471,39 @@
     function ctClock(ms) {
       return new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "numeric", minute: "2-digit" }).format(new Date(ms));
     }
+    function ctDay(ms) {
+      return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms));
+    }
     function isToday(ms) {
-      return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms)) === "2026-12-21";
+      return ctDay(ms) === launchDay;
+    }
+    function captionFor(ms) {
+      const tz = "America/Chicago";
+      const weekday = new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "long" }).format(new Date(ms));
+      const month = new Intl.DateTimeFormat("en-US", { timeZone: tz, month: "short" }).format(new Date(ms));
+      const day = new Intl.DateTimeFormat("en-US", { timeZone: tz, day: "numeric" }).format(new Date(ms));
+      const time = new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" }).format(new Date(ms));
+      return "Counting down to " + weekday + ", " + month + " " + day + ", " + time + " Central";
+    }
+    function applyLaunch(latest) {
+      const iso = latest && latest.config && latest.config.windowOpenUTC;
+      const ms = iso ? Date.parse(iso) : NaN;
+      if (Number.isNaN(ms)) return;
+      launchOpen = ms;
+      launchDay = ctDay(ms);
+      captionText = captionFor(ms);
+      const cap = document.getElementById("caption");
+      if (cap) {
+        cap.hidden = false;
+        cap.textContent = captionText;
+      }
+      const mission = latest.config && latest.config.mission;
+      if (mission) {
+        document.title = mission;
+        const kicker = document.querySelector(".kicker");
+        const flight = String(mission).replace(/^Starship\s+/i, "");
+        if (kicker && flight) kicker.textContent = "Starbase · " + flight;
+      }
     }
 
     function hourlyToday() {
@@ -797,6 +831,7 @@
         ]);
         if (!a.ok || !b.ok) throw new Error("missing");
         const latest = await a.json();
+        applyLaunch(latest);
         const hist = await b.json();
         const preds = c.ok ? await c.json() : null;
         const stateEl = document.getElementById("updatesState");
@@ -811,9 +846,9 @@
             stateEl.hidden = false;
             stateEl.textContent = "Updates are off.";
             if (aiEl) aiEl.classList.remove("pulse");
-            showClock(hms(NEXT_OPEN - Date.now()));
+            showClock(hms(launchOpen - Date.now()));
             const cap = document.getElementById("caption");
-            if (cap) { cap.hidden = false; cap.textContent = "Counting down to Monday, Dec 21, 3:00 PM Central"; }
+            if (cap) { cap.hidden = false; if (captionText) cap.textContent = captionText; }
           } else {
             stateEl.hidden = true;
             stateEl.textContent = "";
