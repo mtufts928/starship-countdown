@@ -498,7 +498,7 @@
         <p class="objlabel">Mission objectives</p>
         <p class="objnote">These are the goals of the flight itself, not the weather.</p>
         <p class="objmain">The main goal is a double catch: bring both the Super Heavy booster and the Starship back to the launch tower and catch them. If both catches work, it would be the first time both stages of an orbital rocket are recovered.</p>
-        <p class="objmore">The booster catch is planned about 6 and a half minutes after liftoff. The ship is planned to deploy 24 Starlink satellites, stay up for more than 21 hours, and come back for its own catch about 22 and a half hours after liftoff, around 1:42 PM Central on Tuesday if it lifts off at the planned 3:10 PM target today.</p>
+        <p class="objmore">The booster catch is planned about 6 and a half minutes after liftoff. The ship is planned to deploy 24 Starlink satellites, stay up for more than 21 hours, and come back for its own catch about 22 and a half hours after liftoff, around 1:46 PM Central on Tuesday, based on the liftoff at about 3:14 PM Central today.</p>
         <p class="objmore">That double catch is the headline, but this flight has several other objectives:</p>
         <ul class="objlist">
           <li>Get the booster back. On the last flight the boostback burn ended early because the booster ran low on fuel, so this time the main engines shut off about one second earlier and more fuel is held back for the return.</li>
@@ -664,7 +664,14 @@
       showClock(hms(launchOpen - now));
       if (caption) {
         caption.hidden = false;
-        caption.textContent = passed ? ("The planned launch time, " + ctWhen(launchOpen) + ", has passed.") : (captionText || caption.textContent);
+        const actualLift = (predsData && predsData.catchTarget && predsData.catchTarget.liftoffUtc) ? Date.parse(predsData.catchTarget.liftoffUtc) : NaN;
+        if (passed && !Number.isNaN(actualLift)) {
+          // Round the recorded liftoff to the nearest minute for the caption.
+          const rounded = Math.round(actualLift / 60000) * 60000;
+          caption.textContent = "Liftoff was " + ctWhen(rounded) + ".";
+        } else {
+          caption.textContent = passed ? ("The planned launch time, " + ctWhen(launchOpen) + ", has passed.") : (captionText || caption.textContent);
+        }
       }
     }
 
