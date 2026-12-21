@@ -1042,7 +1042,13 @@
       const map = { spacexAge: ageTimes.spacex, mikeAge: ageTimes.mike, weatherAge: ageTimes.weather };
       for (const [id, ms] of Object.entries(map)) {
         const el = document.getElementById(id);
-        if (el) el.textContent = ageText(ms);
+        if (!el) continue;
+        if (id === "weatherAge" && ms) {
+          const clock = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "numeric", minute: "2-digit" }).format(new Date(ms));
+          el.textContent = "Updated " + clock + " CT (" + ageText(ms) + ")";
+        } else {
+          el.textContent = ageText(ms);
+        }
       }
     }
     function rememberAges(latest, preds) {
