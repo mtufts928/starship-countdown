@@ -1,45 +1,35 @@
 {
   "spacex": {
     "percent": null,
-    "clearedAt": "2026-12-21T05:38:00-06:00",
-    "note": "Sunday's 45% was cleared because SpaceX has not posted a weather chance for Monday, Dec 21."
+    "note": "SpaceX has not posted a weather chance for the Starship return catch."
   },
   "ai": {
-    "percent": 100,
-    "method": "Independent: launch weather rules computed from StageSep's underlying sources fetched directly, plus observations. Does not use StageSep's output or SpaceX's percentage.",
-    "rawBlend": 96,
-    "proxy": {
-      "source": "513 Florida Falcon 9 and Falcon Heavy launch windows, 2020-2026",
-      "rule": "Share that launched among windows whose pre-launch favorable forecast was within 10 points of the blend",
-      "sampleNearBlend": 45,
-      "launchedNearBlend": 23
-    },
-    "stageSepPOpen": 0.929,
-    "stageSepPAny": 0.96096,
-    "rangeLow": 93,
-    "rangeHigh": null,
-    "stageSepGeneratedAtMs": 1797887052365,
-    "note": "A prediction for fun, not an official forecast. SpaceX has not posted a weather chance for Monday, so the blend starts from the weather model's chance of at least one good hour in the window, 96%.",
-    "beforePublishedRules": 86,
-    "weatherModelPercent": 93,
-    "forAttempt": "Monday, Dec 21, 3:00 PM Central",
+    "percent": 49,
+    "method": "Independent ship-catch estimate: launch weather rules computed from public weather models and observations for the planned ship catch window. SpaceX does not publish catch weather limits, so using launch weather rules is a best guess. Does not use StageSep or SpaceX.",
+    "weatherModelPercent": null,
+    "stageSepPOpen": null,
+    "stageSepPAny": null,
+    "stageSepGeneratedAtMs": null,
+    "independent": true,
+    "usesLaunchRulesGuess": true,
+    "forAttempt": "Starship return catch, Tuesday, Dec 22, 1:46 PM Central",
     "publishedRules": {
-      "choice": "Mike's prediction multiplies the chance each launch weather rule is clear. The rule chances are computed from weather data with fixed formulas; the formulas' thresholds and small minimums are choices, not a calibrated method.",
+      "choice": "Best guess using the launch weather rules (SpaceX does not publish catch weather limits). Multiplies the chance each rule is clear.",
       "rules": [
-        {
-          "id": "cloudDeck",
-          "label": "Thick cloud reaching freezing air aloft",
-          "violation": 0.06
-        },
         {
           "id": "upperWind",
           "label": "Upper-level winds",
-          "violation": 0.01
+          "violation": 0.3957
         },
         {
           "id": "lightning",
           "label": "Lightning and electrified clouds",
-          "violation": 0.01
+          "violation": 0.1411
+        },
+        {
+          "id": "cloudDeck",
+          "label": "Thick cloud reaching freezing air aloft",
+          "violation": 0.0296
         },
         {
           "id": "padWind",
@@ -53,63 +43,30 @@
         }
       ],
       "strictest": "upperWind",
-      "strictestViolation": 0.058,
-      "ceiling": 94,
+      "strictestViolation": 0.3957,
+      "ceiling": 49,
       "sources": [
         "https://www.law.cornell.edu/cfr/text/14/appendix-G_to_part_417",
         "https://en.wikipedia.org/wiki/Launch_commit_criteria"
       ]
     },
-    "learning": {
-      "nearby": 217,
-      "launched": 186,
-      "weatherScrub": 1,
-      "technicalOrOtherExcluded": 5,
-      "unknownNoLaunchExcluded": 25,
-      "pageProxy": 86,
-      "weatherOnlyLaunchRate": 99,
-      "weightedWeatherLaunchRate": 99,
-      "groups": {
-        "least_clear_launched": 185,
-        "excluded_unknown_reason": 25,
-        "second_persistent_concern_weather_scrub": 1,
-        "excluded_technical": 5,
-        "most_questionable": 1
-      },
-      "weights": "Least important, clear weather and launched: 1. Second, concern that stayed and was scrubbed for weather: 2. Most important, questionable until close: 3. Technical scrubs: 0, never used."
-    },
-    "learnedStandIn": 99,
-    "correctionPoints": 0,
-    "standInAfterCorrection": 99,
-    "observations": {
-      "independent": true,
-      "points": 0,
-      "notes": [
-        "balloon moist layer in freezing air about 2,362 ft thick",
-        "pilot reported cloud tops at 1,500 ft, far below the freezing level aloft"
-      ]
-    },
-    "ceilingBeforeObservations": 94,
-    "predictionBeforeObservations": 90,
-    "independent": true,
     "independentDetail": {
-      "percent": 90,
+      "percent": 49,
       "rules": {
         "padWind": 0.01,
         "precip": 0.01,
-        "lightning": 0.01,
-        "upperWind": 0.01,
-        "cloudDeck": 0.06
+        "lightning": 0.1411,
+        "upperWind": 0.3957,
+        "cloudDeck": 0.0296
       },
-      "cloudForecastPart": 0.06,
+      "cloudForecastPart": 0.0296,
       "cloudParts": {
-        "HRRR": 0.0,
-        "ECMWF/GFS/ICON": 0.0,
-        "ECMWF ENS": 0,
-        "GEFS total cloud (half weight)": 0.0
+        "ECMWF/GFS/ICON": 0.0333,
+        "ECMWF ENS": 0.0392,
+        "GEFS total cloud (half weight)": 0.0161
       },
-      "stabilityAdd": 0.05,
-      "previousRunSwing": 67,
+      "stabilityAdd": 0.0,
+      "previousRunSwing": 0,
       "observationAdjust": 0.0,
       "observationNotes": [
         "balloon moist layer in freezing air about 2,362 ft thick",
@@ -129,24 +86,12 @@
           "topFt": 1500
         }
       ],
-      "jetMph": 88,
+      "jetMph": 101,
       "hrrr": {
-        "runUTC": "2026-12-21T20:00:00+00:00",
-        "open": {
-          "cape": 0.0,
-          "low": 3.0,
-          "mid": 0.0,
-          "high": 0.0
-        },
-        "plus1": {
-          "cape": 0.0,
-          "low": 2.2,
-          "mid": 0.0,
-          "high": 0.0
-        }
+        "runUTC": "2026-12-21T20:00:00+00:00"
       },
       "sources": {
-        "nwsGrid": "2026-12-21T21:00:12+00:00",
+        "nwsGrid": "2026-12-21T20:45:14+00:00",
         "deterministic": [
           "ecmwf_ifs025",
           "gfs_seamless",
@@ -154,78 +99,17 @@
         ],
         "hrrr": "2026-12-21T20:00:00+00:00"
       },
-      "failed": [],
-      "computedAt": "2026-12-21T15:04:57-06:00",
+      "failed": [
+        "HRRR"
+      ],
+      "computedAt": "2026-12-21T15:34:30-06:00",
       "independent": true,
       "usesStageSepOutput": false,
       "usesSpaceX": false
     },
-    "specialist": "Rocket launch weather specialist: this no-AI launch-page checker owns Mike's independent prediction.",
-    "window": {
-      "mainPercent": 100,
-      "windowPercent": 100,
-      "addsPoints": 0,
-      "targetUtc": "2026-12-21T21:10:00+00:00",
-      "closeUtc": "2026-12-21T22:15:00+00:00",
-      "targetLabel": "3:10 PM CT",
-      "closeLabel": "4:15 PM CT",
-      "mainAtTargetCalc": 90.3,
-      "windowCalc": 90.3,
-      "windowRules": {
-        "padWind": 0.01,
-        "precip": 0.01,
-        "lightning": 0.01,
-        "upperWind": 0.01,
-        "cloudDeck": 0.06
-      },
-      "slots": [
-        "15:00",
-        "16:00"
-      ],
-      "samples15": [
-        "15:00",
-        "15:15",
-        "15:30",
-        "15:45",
-        "16:00",
-        "16:15"
-      ],
-      "method": "Window chance: same rule formulas as Mike's independent prediction, counting each rule as clear if it clears at some time from the liftoff target to window close. Never below the chance at the liftoff target. Independent of StageSep's output and SpaceX's percentage.",
-      "computedAt": "2026-12-21T15:05:13-06:00",
-      "leadTime": {
-        "scale": 0.014,
-        "applied": true,
-        "weatherGoodAtTarget": true,
-        "windowPercentBefore": 90,
-        "windowRulesAdjusted": {
-          "padWind": 0.0001,
-          "precip": 0.0001,
-          "lightning": 0.0001,
-          "upperWind": 0.0001,
-          "cloudDeck": 0.0008
-        }
-      }
-    },
-    "leadTime": {
-      "scale": 0.014,
-      "hoursToTarget": 0.084,
-      "leadHours": 6.0,
-      "weatherGood": true,
-      "applied": true,
-      "percentBefore": 90,
-      "percentAfter": 100,
-      "method": "From 6 hours before the liftoff target, the 1% minimum on each weather rule and the penalty for cloud forecasts changing since yesterday shrink steadily toward liftoff (scale = hours to target / 6), only while no weather rule shows a real problem above those allowances.",
-      "targetUtc": "2026-12-21T21:10:00+00:00",
-      "rulesAdjusted": {
-        "padWind": 0.0001,
-        "precip": 0.0001,
-        "lightning": 0.0001,
-        "upperWind": 0.0001,
-        "cloudDeck": 0.0008
-      }
-    }
+    "note": "Best guess for the Starship return catch, using the launch weather rules since SpaceX does not publish catch weather limits. Independent of StageSep and SpaceX."
   },
-  "updatedAt": "2026-12-21T15:04:57-06:00",
+  "updatedAt": "2026-12-21T15:34:30-06:00",
   "history": [
     {
       "t": 1797278428626,
@@ -6214,6 +6098,27 @@
       "observationPoints": 0,
       "leadTimeScale": 0.014,
       "leadTimeApplied": true
+    },
+    {
+      "t": 1797888870232,
+      "phase": "ship_catch",
+      "percent": 49,
+      "shownPercent": 49,
+      "spacex": null,
+      "stageSepPOpen": null,
+      "stageSepPAny": null,
+      "stageSepGeneratedAtMs": null,
+      "criteria": {
+        "padWind": 0.01,
+        "precip": 0.01,
+        "lightning": 0.1411,
+        "upperWind": 0.3957,
+        "cloudDeck": 0.0296
+      },
+      "independent": true,
+      "stageSepCriteria": null,
+      "predictionBeforeObservations": 49,
+      "observationPoints": 0
     }
   ],
   "spacexSunday": {
@@ -6224,12 +6129,32 @@
     "text": "Teams are monitoring weather conditions which are currently 45% favorable for liftoff"
   },
   "display": {
-    "mikeExplain": "Mike's prediction is 100%. It is worked out on its own, from the same kinds of weather sources StageSep uses, fetched directly, plus real weather observations. It does not use StageSep's percentage or StageSep's rule chances, and it does not use SpaceX's percentage. SpaceX, StageSep, and Mike's prediction are three separate numbers. It checks each launch weather rule and multiplies the chance that each rule is clear: pad wind, rain, lightning, upper-level winds, and thick cloud reaching freezing air aloft. Right now the chance that each rule is a problem is: thick cloud reaching freezing air aloft 0%, upper-level winds 0%, lightning 0%, pad winds 0%, rain 0%. For thick cloud, it looks at cloud in the middle and high layers, where cloud can reach freezing air aloft, not at low cloud near the ground. The 6:00 AM CT Brownsville balloon put the freezing level aloft near 12,060 ft. Observations checked for cloud in freezing air aloft: balloon moist layer in freezing air about 2,362 ft thick; pilot reported cloud tops at 1,500 ft, far below the freezing level aloft. The thick-cloud rule is about a layer at least 4,500 ft thick. Low cloud or mist at the ground is not the same as thick cloud reaching freezing air aloft. Each rule normally keeps at least a 1% chance of being a problem, because a forecast can be wrong. Starting 6 hours before the liftoff target, that minimum and the extra allowance for cloud forecasts changing since yesterday shrink steadily as liftoff gets closer, but only while the weather itself stays good. The rule chances come from the weather data, but the formulas, their limits, and that 1% minimum are choices, not a method checked against past launches, so treat this number as an estimate. This is a prediction for fun, not an official forecast.",
-    "forecastText": "Monday's launch window is 3:00 to 4:15 PM Central. At the launch site, at 3:00 PM the forecast is sunny, about 68 degrees, with wind from the east at 5 mph, and at 4:00 PM it is sunny, about 69 degrees, with wind from the east-southeast at 5 mph.",
-    "forecastOdds": "StageSep's chance of good weather is 93% when the window opens, and 96% for at least one good hour before 4:15 PM. For watching, it gives a 100% chance of a good view.",
-    "forecastRules": "StageSep's chance that each weather rule is a problem during the window: pad winds 0%, wind gusts 0%, rain 1%, lightning 0%, thick cloud 1%, visibility 0%, upper-level winds 6%. StageSep calls its confidence high.",
-    "forecastFrom": "StageSep update at 3:04 PM Central, Monday.",
-    "status": "StageSep update at 3:04 PM Central, Monday.",
-    "plain": "For Monday's 3:00 PM window, StageSep's chance at window open is 93%."
+    "mikeExplain": "Mike's prediction for the Starship return catch (Tuesday, Dec 22, 1:46 PM Central) is 49%. Best guess: SpaceX does not publish weather limits for a tower catch, so this uses the same launch weather rules computed for the planned ship catch window from public weather models and real observations. It does not use StageSep's output or SpaceX's percentage. Right now the chance that each rule is a problem at catch time is: thick cloud reaching freezing air aloft 3%, upper-level winds 40%, lightning 14%, pad winds 1%, rain 1%. For thick cloud, it looks at cloud in the middle and high layers, where cloud can reach freezing air aloft, not at low cloud near the ground. The 6:00 AM CT Brownsville balloon put the freezing level aloft near 12,060 ft. Observations checked for cloud in freezing air aloft: balloon moist layer in freezing air about 2,362 ft thick; pilot reported cloud tops at 1,500 ft, far below the freezing level aloft. Treat this number as an estimate for fun, not an official SpaceX forecast.",
+    "forecastText": "The planned Starship return catch is Tuesday, Dec 22, 1:46 PM Central. At Starbase, around 1:46 PM the NWS forecast is sunny, about 76 degrees, with wind from the south at 21 mph, and around 2:46 PM it is sunny, about 77 degrees, with wind from the south at 20 mph.",
+    "forecastOdds": "StageSep does not publish a separate weather forecast for the Starship return catch.",
+    "forecastRules": "Mike's prediction (using launch weather rules as a best guess for the catch window) puts the chance each rule is a problem at: thick cloud reaching freezing air aloft 3%, upper-level winds 40%, lightning 14%, pad winds 1%, rain 1%.",
+    "forecastFrom": "Ship catch weather update at 3:34 PM Central, Monday.",
+    "status": "Ship catch weather update at 3:34 PM Central, Monday.",
+    "plain": "For the Starship return catch (Tuesday, Dec 22, 1:46 PM Central), Mike's independent prediction is 49%, using the launch weather rules as a best guess since SpaceX has not published catch weather limits."
+  },
+  "phase": "ship_catch",
+  "catchTarget": {
+    "liftoffUtc": "2026-12-21T21:14:00+00:00",
+    "liftoffSource": "Launch Library 2",
+    "boosterCatchUtc": "2026-12-21T21:20:29+00:00",
+    "shipCatchUtc": "2026-12-22T19:46:09+00:00",
+    "windowOpenUtc": "2026-12-22T19:16:09+00:00",
+    "windowCloseUtc": "2026-12-22T20:16:09+00:00",
+    "label": "Tuesday, Dec 22, 1:46 PM Central"
+  },
+  "stageSep": {
+    "percent": null,
+    "note": "StageSep does not publish a separate weather forecast for the Starship return catch."
+  },
+  "spacexWatch": {
+    "checkedAt": "2026-12-21T15:34:20-06:00",
+    "status": "launched",
+    "evidence": "Launch Library 2 status: Launch in Flight (net 2026-12-21T21:13:56Z)",
+    "cmsUrl": "https://www.spacex.com/launches/starship-flight-16"
   }
 }
