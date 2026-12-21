@@ -133,9 +133,10 @@
       color: #9eb6c6;
       font-size: 0.8rem;
       font-weight: 500;
-      letter-spacing: 0.22em;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       text-align: center;
+      line-height: 1.35;
     }
     .simple {
       display: grid;
@@ -426,7 +427,7 @@
       </div>
       <p class="catchbasis" id="catchBasis"></p>
       <p class="updatesstate" id="catchPredNote" hidden></p>
-      <p class="predtitle" id="predTitle">Weather prediction</p>
+      <p class="predtitle" id="predTitle">Weather prediction for the Starship return catch</p>
       <div class="simple">
         <div>
           <p class="who">SpaceX says</p>
@@ -1359,6 +1360,8 @@
           banner.textContent = "";
         }
       }
+      const pt = document.getElementById("predTitle");
+      if (pt) pt.textContent = catchMode ? "Weather prediction for the Starship return catch" : "Weather prediction for liftoff";
       const fh = document.getElementById("factorHeading");
       if (fh) fh.textContent = catchMode ? "Weather factors Mike's prediction is watching for the ship catch (best guess using launch rules)" : "Weather factors Mike's prediction is watching";
       const ch = document.getElementById("chartHeading");
