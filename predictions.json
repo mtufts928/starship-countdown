@@ -6156,5 +6156,11 @@
     "status": "launched",
     "evidence": "Launch Library 2 status: Launch in Flight (net 2026-12-21T21:13:56Z)",
     "cmsUrl": "https://www.spacex.com/launches/starship-flight-16"
+  },
+  "flightOutcome": {
+    "liftoffUtc": "2026-12-21T21:13:56+00:00",
+    "launchSuccessful": true,
+    "boosterCatchSuccessful": true,
+    "source": "Mike, Dec 21, 2026: Starship launched and the booster was caught."
   }
 }

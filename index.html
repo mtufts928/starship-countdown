@@ -126,7 +126,8 @@
       text-transform: uppercase;
       white-space: nowrap;
     }
-    #caption { margin: 14px 0 0; color: #d5dee6; font-size: 1.05rem; }
+    .successline { margin: 8px 0 0; color: #7dcea0; font-size: 1.05rem; font-weight: 600; }
+    #caption { margin: 8px 0 0; color: #d5dee6; font-size: 1.05rem; }
     .when { margin: 6px 0 0; color: #9aa7b2; font-size: 0.95rem; line-height: 1.45; }
     .predtitle {
       margin: 26px 0 -20px;
@@ -410,12 +411,14 @@
       <h1>Starship</h1>
       <p class="label" id="launchLabel">Time until launch</p>
       <div id="countdown"><span class="cdgrp"><span class="cddig" id="cdH">--</span><span class="cdunit">Hours</span></span><span class="cdsep">:</span><span class="cdgrp"><span class="cddig" id="cdM">--</span><span class="cdunit">Minutes</span></span><span class="cdsep">:</span><span class="cdgrp"><span class="cddig" id="cdS">--</span><span class="cdunit">Seconds</span></span></div>
+      <p class="successline" id="launchSuccess" hidden>Launch successful</p>
       <p id="caption">Counting down to the liftoff target, Monday, Dec 21, 3:10 PM Central</p>
       <p class="updatesstate" id="holdNote" hidden></p>
       <div class="returnclocks" id="catchClock">
         <div class="catchclock" id="boosterClock">
           <p class="label" id="boosterLabel">Booster catch</p>
           <p class="clock" id="boosterTime">--:--:--</p>
+          <p class="successline" id="boosterSuccess" hidden>Booster catch successful</p>
           <p class="when" id="boosterWhen"></p>
         </div>
         <div class="catchclock" id="shipClock">
@@ -592,6 +595,7 @@
       return weekday + ", " + month + " " + day + ", " + time + " Central";
     }
     function tickCatch() {
+      showFlightOutcome();
       const box = document.getElementById("catchClock");
       if (!box) return;
       const now = Date.now();
@@ -646,6 +650,16 @@
         sTime.textContent = "00:00:00";
         sWhen.textContent = "The planned ship catch time, " + ctWhen(shipAt) + ", has passed.";
       }
+    }
+
+    function showFlightOutcome() {
+      const outcome = predsData && predsData.flightOutcome;
+      const liftoff = predsData && predsData.catchTarget && predsData.catchTarget.liftoffUtc;
+      const sameFlight = Boolean(outcome && liftoff && outcome.liftoffUtc === liftoff);
+      const launchLine = document.getElementById("launchSuccess");
+      const boosterLine = document.getElementById("boosterSuccess");
+      if (launchLine) launchLine.hidden = !(sameFlight && outcome.launchSuccessful);
+      if (boosterLine) boosterLine.hidden = !(sameFlight && outcome.boosterCatchSuccessful);
     }
 
     function tick() {
