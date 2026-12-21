@@ -867,42 +867,80 @@
         }
       }
       if (!trendEl) return;
-      const today = points.filter((p) => isToday(p.t));
-      const pair = hourAgoPoint(today);
+      // Trend notes, Mike Dec 21, 2026: say the weather model's own chance from and to,
+      // say "chance that ... is a problem" for each factor and whether it helps or hurts,
+      // compare with the previous prediction update (not "the last hour"), and do not
+      // repeat the same factor sentence for the weather model and Mike's prediction.
       const notes = [];
-      if (pair && pair.earlier !== pair.now) {
-        const weatherDiff = (pair.now.pOpen - pair.earlier.pOpen) * 100;
-        const moves = factorMoves(pair.earlier, pair.now);
-        if (weatherDiff <= -2) {
-          if (moves.worse.length) notes.push("The weather model is trending down over the last hour. What got worse: " + moves.worse.join("; ") + ".");
-          else notes.push("The weather model is trending down over the last hour. The saved factor readings do not show which one moved.");
-        } else if (weatherDiff >= 2) {
-          if (moves.better.length) notes.push("The weather model is trending up over the last hour. What improved: " + moves.better.join("; ") + ".");
-          else notes.push("The weather model is trending up over the last hour. The saved factor readings do not show which one moved.");
+      const ctClock = (ms) => new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "numeric", minute: "2-digit" }).format(new Date(ms)) + " CT";
+      const factorPhrase = {
+        padWind: "pad winds, the steady wind at ground level around the pad",
+        padGust: "wind gusts at the pad",
+        precip: "rain",
+        lightning: "lightning and electrified clouds",
+        cloudDeck: "thick cloud reaching freezing air aloft",
+        visibility: "visibility",
+        upperWind: "upper-level winds, the winds high in the atmosphere"
+      };
+      const shortName = { padWind: "pad-wind", padGust: "wind-gust", precip: "rain", lightning: "lightning", cloudDeck: "thick-cloud", visibility: "visibility", upperWind: "upper-level-wind" };
+      const critNear = (t) => {
+        let best = null;
+        for (const p of points) {
+          if (!p.crit) continue;
+          if (best == null || Math.abs(p.t - t) < Math.abs(best.t - t)) best = p;
         }
-      }
-      const mikeHist = preds && Array.isArray(preds.history) ? preds.history.filter((p) => isToday(p.t)) : [];
+        return best && Math.abs(best.t - t) <= 20 * 60 * 1000 ? best.crit : null;
+      };
+      const mikeHist = preds && Array.isArray(preds.history) ? preds.history.filter((p) => isToday(p.t) && p.shownPercent != null) : [];
       if (mikeHist.length >= 2) {
-        const nowM = mikeHist[mikeHist.length - 1];
-        const target = nowM.t - 60 * 60 * 1000;
-        let earlierM = mikeHist[0];
-        for (const p of mikeHist) {
-          if (p.t <= target) earlierM = p;
+        const prev = mikeHist[mikeHist.length - 2];
+        const cur = mikeHist[mikeHist.length - 1];
+        const since = "Since the " + ctClock(prev.t) + " update, ";
+        const wA = prev.stageSepPOpen != null ? Math.round(prev.stageSepPOpen * 100) : null;
+        const wB = cur.stageSepPOpen != null ? Math.round(cur.stageSepPOpen * 100) : null;
+        const cA = prev.criteria || critNear(prev.t) || {};
+        const cB = cur.criteria || critNear(cur.t) || {};
+        const moved = [];
+        for (const id of Object.keys(factorPhrase)) {
+          if (cA[id] == null || cB[id] == null) continue;
+          const a = Math.round(cA[id] * 100);
+          const b = Math.round(cB[id] * 100);
+          if (Math.abs(b - a) < 2) continue;
+          moved.push({ id, a, b, fell: b < a });
         }
-        const a = earlierM.shownPercent != null ? earlierM.shownPercent : earlierM.percent;
-        const b = nowM.shownPercent != null ? nowM.shownPercent : nowM.percent;
-        if (a != null && b != null && earlierM !== nowM) {
-          const diff = b - a;
-          const weatherPair = pair;
-          const moves = weatherPair ? factorMoves(weatherPair.earlier, weatherPair.now) : { worse: [], better: [] };
-          if (diff <= -2) {
-            if (moves.worse.length) notes.push("Mike's prediction is trending down over the last hour, from " + Math.round(a) + "% to " + Math.round(b) + "%. What got worse: " + moves.worse.join("; ") + ".");
-            else notes.push("Mike's prediction is trending down over the last hour, from " + Math.round(a) + "% to " + Math.round(b) + "%. The saved factor readings do not show which one moved.");
-          } else if (diff >= 2) {
-            if (moves.better.length) notes.push("Mike's prediction is trending up over the last hour, from " + Math.round(a) + "% to " + Math.round(b) + "%. What improved: " + moves.better.join("; ") + ".");
-            else notes.push("Mike's prediction is trending up over the last hour, from " + Math.round(a) + "% to " + Math.round(b) + "%. The saved factor readings do not show which one moved.");
-          }
+        moved.sort((x, y) => Math.abs(y.b - y.a) - Math.abs(x.b - x.a));
+        const factorSentence = (m) => "The chance that " + factorPhrase[m.id] + " is a problem " + (m.fell ? "fell" : "rose") + " from " + m.a + "% to " + m.b + "%, which " + (m.fell ? "helps" : "hurts") + " the launch.";
+        let weather = "";
+        if (wA != null && wB != null) {
+          if (wB > wA) weather = since + "the weather model's chance of good weather rose from " + wA + "% to " + wB + "%.";
+          else if (wB < wA) weather = since + "the weather model's chance of good weather fell from " + wA + "% to " + wB + "%.";
+          else weather = since + "the weather model's chance of good weather stayed at " + wB + "%.";
         }
+        if (weather) {
+          if (moved.length) weather += " " + moved.map(factorSentence).join(" ");
+          else if (wA !== wB) weather += " The saved readings for each weather rule do not show which one moved.";
+          notes.push(weather);
+        }
+        const a = Math.round(prev.shownPercent);
+        const b = Math.round(cur.shownPercent);
+        const obsPts = cur.observationPoints != null ? Math.round(cur.observationPoints) : 0;
+        const beforeObs = cur.predictionBeforeObservations != null ? Math.round(cur.predictionBeforeObservations) : b;
+        let mike = "";
+        if (b > a) mike = "Mike's prediction rose from " + a + "% to " + b + "%.";
+        else if (b < a) mike = "Mike's prediction fell from " + a + "% to " + b + "%.";
+        else mike = "Mike's prediction stayed at " + b + "%.";
+        if (!weather) mike = since + mike.charAt(0).toLowerCase() + mike.slice(1);
+        const modelPart = beforeObs - a;
+        if (moved.length && modelPart !== 0) {
+          const m = moved[0];
+          const helpsPrediction = (m.fell && modelPart > 0) || (!m.fell && modelPart < 0);
+          if (helpsPrediction) mike += " Most of that is the same " + (m.fell ? "drop" : "rise") + " in the " + shortName[m.id] + " chance.";
+          else mike += " That is despite the " + (m.fell ? "drop" : "rise") + " in the " + shortName[m.id] + " chance.";
+        }
+        if (obsPts !== 0) {
+          mike += " The observations " + (obsPts > 0 ? "added " : "took off ") + Math.abs(obsPts) + (Math.abs(obsPts) === 1 ? " point" : " points") + ", from " + beforeObs + "% to " + b + "%.";
+        }
+        if (b !== a || obsPts !== 0 || moved.length) notes.push(mike);
       }
       if (notes.length) {
         trendEl.hidden = false;

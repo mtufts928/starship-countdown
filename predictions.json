@@ -5516,7 +5516,16 @@
       "spacex": null,
       "stageSepPOpen": 0.5,
       "stageSepPAny": 0.64526,
-      "shownPercent": 53
+      "shownPercent": 53,
+      "criteria": {
+        "padWind": 0,
+        "padGust": 0,
+        "precip": 0.013,
+        "lightning": 0.002,
+        "cloudDeck": 0.47,
+        "visibility": 0,
+        "upperWind": 0.061
+      }
     },
     {
       "t": 1797869712778,
@@ -5525,7 +5534,16 @@
       "shownPercent": 53,
       "spacex": null,
       "stageSepPOpen": 0.497,
-      "stageSepPAny": 0.84495
+      "stageSepPAny": 0.84495,
+      "criteria": {
+        "padWind": 0,
+        "padGust": 0,
+        "precip": 0.013,
+        "lightning": 0.002,
+        "cloudDeck": 0.47,
+        "visibility": 0,
+        "upperWind": 0.061
+      }
     },
     {
       "t": 1797873487815,
@@ -5534,7 +5552,18 @@
       "shownPercent": 77,
       "spacex": null,
       "stageSepPOpen": 0.932,
-      "stageSepPAny": 0.96198
+      "stageSepPAny": 0.96198,
+      "criteria": {
+        "padWind": 0,
+        "padGust": 0,
+        "precip": 0.01,
+        "lightning": 0.002,
+        "cloudDeck": 0.259,
+        "visibility": 0,
+        "upperWind": 0.061
+      },
+      "predictionBeforeObservations": 74,
+      "observationPoints": 3
     }
   ],
   "spacexSunday": {
