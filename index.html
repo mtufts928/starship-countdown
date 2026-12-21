@@ -45,7 +45,31 @@
       letter-spacing: 0.22em;
       text-transform: uppercase;
     }
+    .returnclocks {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 24px auto 0;
+      max-width: 40rem;
+    }
+    .returnclocks .catchclock {
+      margin: 0;
+      max-width: none;
+      min-width: 0;
+      padding: 12px 8px 14px;
+      border: 1px solid #1c2833;
+      border-radius: 12px;
+    }
     .catchclock { margin: 22px auto 0; max-width: 28rem; }
+    .returnclocks .catchclock .label { line-height: 1.35; }
+    .catchclock.passed .clock { color: #8d9aa6; }
+    @media (max-width: 420px) {
+      .returnclocks { gap: 6px; }
+      .returnclocks .catchclock { padding: 10px 5px 12px; border-radius: 10px; }
+      .returnclocks .catchclock .label { font-size: 0.64rem; letter-spacing: 0.12em; }
+      .returnclocks .catchclock .clock { font-size: clamp(1.5rem, 8.4vw, 2.2rem); }
+      .returnclocks .catchclock .when { font-size: 0.78rem; line-height: 1.4; }
+    }
     .catchclock .label { margin-top: 0; }
     .catchclock .clock {
       margin: 6px 0 0;
@@ -368,14 +392,21 @@
     <header class="hero">
       <p class="kicker">Starbase · Flight 16</p>
       <h1>Starship</h1>
-      <p class="label">Time until launch</p>
+      <p class="label" id="launchLabel">Time until launch</p>
       <div id="countdown"><span class="cdgrp"><span class="cddig" id="cdH">--</span><span class="cdunit">Hours</span></span><span class="cdsep">:</span><span class="cdgrp"><span class="cddig" id="cdM">--</span><span class="cdunit">Minutes</span></span><span class="cdsep">:</span><span class="cdgrp"><span class="cddig" id="cdS">--</span><span class="cdunit">Seconds</span></span></div>
       <p id="caption">Counting down to Monday, Dec 21, 3:00 PM Central</p>
       <p class="updatesstate" id="holdNote" hidden></p>
-      <div class="catchclock" id="catchClock">
-        <p class="label" id="catchLabel">Time until booster catch</p>
-        <p class="clock" id="catchTime">--:--:--</p>
-        <p class="when" id="catchWhen"></p>
+      <div class="returnclocks" id="catchClock">
+        <div class="catchclock" id="boosterClock">
+          <p class="label" id="boosterLabel">Time until booster catch</p>
+          <p class="clock" id="boosterTime">--:--:--</p>
+          <p class="when" id="boosterWhen"></p>
+        </div>
+        <div class="catchclock" id="shipClock">
+          <p class="label" id="shipLabel">Time until Starship return catch</p>
+          <p class="clock" id="shipTime">--:--:--</p>
+          <p class="when" id="shipWhen"></p>
+        </div>
       </div>
       <p class="updatesstate" id="catchPredNote" hidden></p>
       <div class="simple">
@@ -519,39 +550,53 @@
       const boosterAt = (ct && ct.boosterCatchUtc && !Number.isNaN(Date.parse(ct.boosterCatchUtc))) ? Date.parse(ct.boosterCatchUtc) : (baseLiftoff + BOOSTER_CATCH_AFTER_MS);
       const shipAt = (ct && ct.shipCatchUtc && !Number.isNaN(Date.parse(ct.shipCatchUtc))) ? Date.parse(ct.shipCatchUtc) : (baseLiftoff + SHIP_CATCH_AFTER_MS);
       const basisNote = (ct && ct.liftoffSource) ? ("Based on liftoff time (" + ct.liftoffSource + ").") : (holdTarget != null ? ("Based on the new target liftoff time" + (holdInfo.source ? " from " + holdInfo.source : "") + ".") : "This assumes liftoff at the start of the window.");
+      const heldWord = (holdInfo && holdInfo.state === "held" && !ct) ? " (countdown hold reported)" : "";
       const heldNote = (holdInfo && holdInfo.state === "held" && !ct) ? " Countdown hold reported; this time stays planned until a new launch time is posted." : "";
-      const label = document.getElementById("catchLabel");
-      const time = document.getElementById("catchTime");
-      const when = document.getElementById("catchWhen");
+      // All three clocks stay on the page together. After a planned time passes, that clock stays at 00:00:00 with a note; no clock replaces another.
+      const bBox = document.getElementById("boosterClock");
+      const bLabel = document.getElementById("boosterLabel");
+      const bTime = document.getElementById("boosterTime");
+      const bWhen = document.getElementById("boosterWhen");
       if (now < boosterAt) {
-        label.textContent = "Time until booster catch";
-        time.textContent = hms(boosterAt - now);
-        when.textContent = "Planned " + ctWhen(boosterAt) + ", about 6 and a half minutes after liftoff. " + basisNote + heldNote;
-      } else if (now < shipAt) {
-        label.textContent = "Time until Starship return catch";
-        time.textContent = hms(shipAt - now);
-        when.textContent = "This clock starts once the booster is back. Planned ship catch " + ctWhen(shipAt) + ", about 22 and a half hours after liftoff. " + (ct ? basisNote : (holdTarget != null ? basisNote + " It also assumes the booster was brought back." : "This assumes liftoff at the start of the window, and that the booster was brought back.")) + heldNote;
+        bBox.classList.remove("passed");
+        bLabel.textContent = "Time until booster catch" + heldWord;
+        bTime.textContent = hms(boosterAt - now);
+        bWhen.textContent = "Planned " + ctWhen(boosterAt) + ", about 6 and a half minutes after liftoff. " + basisNote + heldNote;
       } else {
-        label.textContent = "Starship return catch";
-        time.textContent = "00:00:00";
-        when.textContent = "The planned ship catch time, " + ctWhen(shipAt) + ", has passed.";
+        bBox.classList.add("passed");
+        bLabel.textContent = "Booster catch";
+        bTime.textContent = "00:00:00";
+        bWhen.textContent = "The planned booster catch time, " + ctWhen(boosterAt) + ", has passed.";
+      }
+      const sBox = document.getElementById("shipClock");
+      const sLabel = document.getElementById("shipLabel");
+      const sTime = document.getElementById("shipTime");
+      const sWhen = document.getElementById("shipWhen");
+      if (now < shipAt) {
+        sBox.classList.remove("passed");
+        sLabel.textContent = "Time until Starship return catch" + heldWord;
+        sTime.textContent = hms(shipAt - now);
+        sWhen.textContent = "Planned ship catch " + ctWhen(shipAt) + ", about 22 and a half hours after liftoff, after the booster is back. " + basisNote + heldNote;
+      } else {
+        sBox.classList.add("passed");
+        sLabel.textContent = "Starship return catch";
+        sTime.textContent = "00:00:00";
+        sWhen.textContent = "The planned ship catch time, " + ctWhen(shipAt) + ", has passed.";
       }
     }
 
     function tick() {
       const now = Date.now();
       const caption = document.getElementById("caption");
-      const label = document.querySelector(".hero .label");
-      if (label) label.textContent = (holdInfo && holdInfo.state === "held" && !(predsData && predsData.catchTarget)) ? "Time until launch (countdown hold reported)" : "Time until launch";
-      if (updatesOff) {
-        showClock(hms(launchOpen - now));
-        caption.hidden = false;
-        caption.textContent = captionText || caption.textContent;
-        return;
-      }
-      caption.hidden = false;
+      const label = document.getElementById("launchLabel");
+      const held = holdInfo && holdInfo.state === "held" && !(predsData && predsData.catchTarget);
+      const passed = now >= launchOpen;
+      if (label) label.textContent = passed ? "Launch" : (held ? "Time until launch (countdown hold reported)" : "Time until launch");
       showClock(hms(launchOpen - now));
-      caption.textContent = captionText || caption.textContent;
+      if (caption) {
+        caption.hidden = false;
+        caption.textContent = passed ? ("The planned launch time, " + ctWhen(launchOpen) + ", has passed.") : (captionText || caption.textContent);
+      }
     }
 
     function ctHour(ms) {
