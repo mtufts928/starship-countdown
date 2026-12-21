@@ -278,14 +278,21 @@
     }
     .scoreboard .scores {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: 1fr;
       gap: 8px;
       margin: 12px 0 0;
     }
     .scoreboard .scores div {
-      padding: 8px 4px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 12px;
       border-radius: 10px;
       background: #08100c;
+    }
+    .scoreboard .scores .lead {
+      border: 1px solid #f0b429;
     }
     .scoreboard .scores .who {
       margin: 0;
@@ -326,9 +333,9 @@
       <h2>Scoreboard · season total</h2>
       <p class="winner">StageSep leads</p>
       <div class="scores">
+        <div class="lead"><p class="who">StageSep</p><p class="num wm">95.7</p></div>
         <div><p class="who">SpaceX says</p><p class="num sx">83.2</p></div>
         <div><p class="who">Mike's prediction</p><p class="num mk">75.2</p></div>
-        <div><p class="who">StageSep</p><p class="num wm">95.7</p></div>
       </div>
       <p class="why">Sunday, Dec 20 was scrubbed for a ground-side issue, but the weather in that window is scored anyway. The estimate is that weather would have allowed a launch about 20% of the time. That estimate counts as the result, and Sunday gets weight 3 because the weather stayed questionable until close to launch. The top two scores were 35.4 points apart, so each score is then multiplied by 35.4 divided by 100.</p>
       <details>
