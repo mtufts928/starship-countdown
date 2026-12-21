@@ -895,8 +895,25 @@
       };
       const mikeHist = preds && Array.isArray(preds.history) ? preds.history.filter((p) => isToday(p.t) && p.shownPercent != null) : [];
       if (mikeHist.length >= 2) {
-        const prev = mikeHist[mikeHist.length - 2];
+        let prev = mikeHist[mikeHist.length - 2];
         const cur = mikeHist[mikeHist.length - 1];
+        // Mike, Dec 21, 2026 12:59 PM CT: when StageSep's arrow shows a trend over the
+        // last hour but the last two updates are flat, explain the hour-long move and
+        // name the StageSep rule that moved, and say why Mike's prediction held.
+        let hourSpan = false;
+        {
+          const lastPrev = prev;
+          const flat = (a, b) => a.stageSepPOpen != null && b.stageSepPOpen != null && Math.abs(Math.round(b.stageSepPOpen * 100) - Math.round(a.stageSepPOpen * 100)) < 2;
+          let hourAgo = null;
+          for (const h of mikeHist) {
+            if (h.t <= cur.t - 60 * 60 * 1000) hourAgo = h;
+          }
+          if (hourAgo && hourAgo !== lastPrev && flat(lastPrev, cur) && hourAgo.stageSepPOpen != null && cur.stageSepPOpen != null
+              && Math.abs(Math.round(cur.stageSepPOpen * 100) - Math.round(hourAgo.stageSepPOpen * 100)) >= 2) {
+            prev = hourAgo;
+            hourSpan = true;
+          }
+        }
         const since = "Since the " + ctClock(prev.t) + " update, ";
         const wA = prev.stageSepPOpen != null ? Math.round(prev.stageSepPOpen * 100) : null;
         const wB = cur.stageSepPOpen != null ? Math.round(cur.stageSepPOpen * 100) : null;
@@ -919,6 +936,24 @@
           else weather = since + "StageSep's chance of good weather stayed at " + wB + "%.";
         }
         if (weather) {
+          if (hourSpan) {
+            const sA = prev.stageSepCriteria || critNear(prev.t) || {};
+            const sB = cur.stageSepCriteria || critNear(cur.t) || {};
+            const sPhrase = Object.assign({}, factorPhrase, { cloudDeck: "thick cloud" });
+            const sMoved = [];
+            for (const id of Object.keys(sPhrase)) {
+              if (sA[id] == null || sB[id] == null) continue;
+              const a = Math.round(sA[id] * 100);
+              const b = Math.round(sB[id] * 100);
+              if (Math.abs(b - a) < 2) continue;
+              sMoved.push({ id, a, b, fell: b < a });
+            }
+            sMoved.sort((x, y) => Math.abs(y.b - y.a) - Math.abs(x.b - x.a));
+            if (sMoved.length) {
+              const m = sMoved[0];
+              weather += " StageSep's chance that " + sPhrase[m.id] + " is a problem " + (m.fell ? "fell" : "rose") + " from " + m.a + "% to " + m.b + "%, which " + (m.fell ? "helps" : "hurts") + " the launch.";
+            }
+          }
           notes.push(weather);
         }
         const a = Math.round(prev.shownPercent);
@@ -947,7 +982,13 @@
           if (obsPrev === 0) mike += " The observations " + (obsPts > 0 ? "added " : "took off ") + Math.abs(obsPts) + (Math.abs(obsPts) === 1 ? " point" : " points") + ", from " + beforeObs + "% to " + b + "%.";
           else mike += " The observations moved it " + (obsPts > 0 ? "up " : "down ") + Math.abs(obsPts) + (Math.abs(obsPts) === 1 ? " point" : " points") + " since that update.";
         }
-        if (moved.length) mike += " " + moved.map(factorSentence).join(" ");
+        if (hourSpan && a === b && wA != null && wB != null && wA !== wB) {
+          const mA = (prev.criteria || {}).cloudDeck;
+          const mB = (cur.criteria || {}).cloudDeck;
+          if (mA != null && mB != null && Math.abs(Math.round(mB * 100) - Math.round(mA * 100)) < 2) {
+            mike += " Its thick-cloud check looks at cloud that can reach freezing air aloft, and its chance that thick cloud reaching freezing air aloft is a problem stayed at " + Math.round(mB * 100) + "%.";
+          }
+        } else if (moved.length) mike += " " + moved.map(factorSentence).join(" ");
         notes.push(mike);
         }
       }
