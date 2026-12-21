@@ -441,8 +441,8 @@
     </section>
   </main>
   <script>
-    const OPEN = Date.parse("2026-12-20T21:10:00Z");
-    const CLOSE = Date.parse("2026-12-20T22:15:00Z");
+    let OPEN = Date.parse("2026-12-21T21:00:00Z");
+    let CLOSE = Date.parse("2026-12-21T22:15:00Z");
     const NEXT_OPEN = Date.parse("2026-12-21T21:00:00Z");
     let launchOpen = NEXT_OPEN;
     let launchDay = "2026-12-21";
@@ -501,6 +501,10 @@
       const ms = iso ? Date.parse(iso) : NaN;
       if (Number.isNaN(ms)) return;
       launchOpen = ms;
+      OPEN = ms;
+      const closeIso = latest.config.windowCloseUTC;
+      const closeMs = closeIso ? Date.parse(closeIso) : NaN;
+      if (!Number.isNaN(closeMs)) CLOSE = closeMs;
       launchDay = ctDay(ms);
       captionText = captionFor(ms);
       const cap = document.getElementById("caption");
@@ -566,14 +570,20 @@
       const past = mikeHourlyToday().map((r) => ({ t: r.t, pct: Math.max(0, r.shownPercent != null ? r.shownPercent : proxyOf(r.percent)), kind: "past" }));
       const lastPastHour = past.length ? Number(hourKey(past[past.length - 1].t)) : -1;
       const future = [];
-      if (sx != null) {
-        for (const p of curve) {
-          if (!isToday(p.t)) continue;
-          const hr = Number(hourKey(p.t));
-          if (hr <= lastPastHour) continue;
-          if (p.t > CLOSE + 30 * 60 * 1000) continue;
-          future.push({ t: p.t, pct: Math.max(0, proxyOf(mikeBlend(p.p, sx))), kind: Math.abs(p.t - OPEN) < 5 * 60 * 1000 ? "launch" : "forecast" });
-        }
+      const ceiling = predsData && predsData.ai && predsData.ai.publishedRules && predsData.ai.publishedRules.ceiling != null
+        ? Number(predsData.ai.publishedRules.ceiling)
+        : null;
+      for (const p of curve) {
+        if (!isToday(p.t) || p.p == null) continue;
+        const hr = Number(hourKey(p.t));
+        if (hr <= lastPastHour) continue;
+        if (p.t > OPEN + 5 * 60 * 1000) continue;
+        const weatherPct = Math.round(p.p * 100);
+        const blend = sx == null ? weatherPct : mikeBlend(p.p, sx);
+        let pct = proxyOf(blend);
+        if (pct == null) continue;
+        if (ceiling != null && !Number.isNaN(ceiling)) pct = Math.min(pct, ceiling);
+        future.push({ t: p.t, pct: Math.max(0, pct), kind: Math.abs(p.t - OPEN) < 5 * 60 * 1000 ? "launch" : "forecast" });
       }
       if (past.length) past[past.length - 1].kind = "latest";
       const rows = past.concat(future);
