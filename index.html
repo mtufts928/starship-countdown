@@ -239,6 +239,7 @@
     .factors { margin: 14px auto 0; max-width: 38rem; text-align: left; }
     .factorlist { margin: 6px 0 0; padding-left: 1.15rem; color: #c5d2dc; font-size: 0.95rem; line-height: 1.45; }
     .factorlist li { margin: 6px 0 0; }
+    .factorlist li.mainfactor { color: #f4f7f9; font-weight: 700; }
     .factortrend { margin: 8px 0 0; color: #e8eef2; font-size: 0.95rem; line-height: 1.45; }
     .objective { margin: 16px auto 0; max-width: 38rem; text-align: left; }
     .objlabel { margin: 0; color: #f0b429; font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; }
@@ -371,10 +372,10 @@
       <div class="factors" id="factorBox">
         <p class="objlabel">Weather factors Mike's prediction is watching</p>
         <ul class="factorlist" id="factorList">
-          <li>Pad winds, sustained, about 30 knots: 0% chance of being a problem. This is the steady wind at ground level around the pad, not the wind high up.</li>
-          <li>Lightning and electrified clouds: 0% chance of being a problem. This is lightning nearby, or clouds charged enough that the rocket could set off lightning.</li>
-          <li>Thick cloud reaching freezing air aloft: 47% chance of being a problem. This is the main concern. A thick cloud layer high enough to reach below-freezing air can let the rocket trigger lightning. It is not freezing weather at the ground.</li>
+          <li class="mainfactor">Thick cloud reaching freezing air aloft: 47% chance of being a problem. This is the main thing. A thick cloud layer high enough to reach below-freezing air can let the rocket trigger lightning. It is not freezing weather at the ground.</li>
           <li>Upper-level winds: 6% chance of being a problem. These are winds high in the atmosphere, not the wind at the ground, and they can push the rocket off course as it climbs.</li>
+          <li>Lightning and electrified clouds: 0% chance of being a problem. This is lightning nearby, or clouds charged enough that the rocket could set off lightning.</li>
+          <li>Pad winds, sustained, about 30 knots: 0% chance of being a problem. This is the steady wind at ground level around the pad, not the wind high up.</li>
         </ul>
         <p class="factortrend" id="factorTrend" hidden></p>
       </div>
@@ -828,11 +829,21 @@
       const strictest = preds && preds.ai && preds.ai.publishedRules ? preds.ai.publishedRules.strictest : null;
       if (rules.length) {
         list.innerHTML = "";
-        for (const rule of rules) {
+        const ordered = rules.map((rule, i) => ({ rule, i })).sort((a, b) => {
+          const d = (b.rule.violation || 0) - (a.rule.violation || 0);
+          return d !== 0 ? d : a.i - b.i;
+        }).map((x) => x.rule);
+        const top = ordered[0];
+        const topIsMain = top && (top.violation || 0) >= 0.10;
+        for (const rule of ordered) {
           const li = document.createElement("li");
+          const chance = rule.violation || 0;
+          const isMain = chance >= 0.10;
+          if (isMain) li.className = "mainfactor";
           const label = rule.id === "cloudDeck" ? "Thick cloud reaching freezing air aloft" : rule.label;
-          let text = label + ": " + pctChance(rule.violation || 0) + "% chance of being a problem.";
-          if (strictest && rule.id === strictest) text += " This is the main concern.";
+          let text = label + ": " + pctChance(chance) + "% chance of being a problem.";
+          if (isMain && rule === top && topIsMain) text += " This is the main thing.";
+          else if (isMain) text += " This is also a main concern.";
           const explain = {
             padWind: "This is the steady wind at ground level around the pad, not the wind high up.",
             lightning: "This is lightning nearby, or clouds charged enough that the rocket could set off lightning.",
