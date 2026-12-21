@@ -631,16 +631,9 @@
         basis.textContent = anyAhead ? (basisNote + heldNote) : "";
       }
       if (sDur) {
-        if (now < shipAt) {
-          const left = shipAt - now;
-          const hrs = Math.floor(left / 3600000);
-          const mins = Math.floor((left % 3600000) / 60000);
-          sDur.textContent = hrs >= 1 ? ("in " + hrs + " hr" + (mins ? " " + mins + " min" : "")) : ("in " + mins + " min");
-          sDur.hidden = false;
-        } else {
-          sDur.textContent = "";
-          sDur.hidden = true;
-        }
+        // The clock already shows the hours left, so do not repeat them underneath.
+        sDur.textContent = "";
+        sDur.hidden = true;
       }
       if (now < shipAt) {
         sBox.classList.remove("passed");
