@@ -341,8 +341,7 @@
       <h1>Starship</h1>
       <p class="label">Time until launch</p>
       <div id="countdown"><span class="cdgrp"><span class="cddig" id="cdH">--</span><span class="cdunit">Hours</span></span><span class="cdsep">:</span><span class="cdgrp"><span class="cddig" id="cdM">--</span><span class="cdunit">Minutes</span></span><span class="cdsep">:</span><span class="cdgrp"><span class="cddig" id="cdS">--</span><span class="cdunit">Seconds</span></span></div>
-      <p id="caption">Counting down to 3:00 PM Central</p>
-      <p class="when">Next attempt: Monday, Dec 21, 3:00 PM Central.</p>
+      <p id="caption">Counting down to Monday, Dec 21, 3:00 PM Central</p>
       <div class="objective">
         <p class="objlabel">What to watch for</p>
         <p class="objmain">The main goal is a double catch: bring both the Super Heavy booster and the Starship back to the launch tower and catch them. If both catches work, it would be the first time both stages of an orbital rocket are recovered.</p>
@@ -455,12 +454,12 @@
       if (updatesOff) {
         showClock(hms(NEXT_OPEN - now));
         caption.hidden = false;
-        caption.textContent = "Counting down to 3:00 PM Central";
+        caption.textContent = "Counting down to Monday, Dec 21, 3:00 PM Central";
         return;
       }
       caption.hidden = false;
       showClock(hms(NEXT_OPEN - now));
-      caption.textContent = "Counting down to 3:00 PM Central";
+      caption.textContent = "Counting down to Monday, Dec 21, 3:00 PM Central";
     }
 
     function ctHour(ms) {
@@ -814,7 +813,7 @@
             if (aiEl) aiEl.classList.remove("pulse");
             showClock(hms(NEXT_OPEN - Date.now()));
             const cap = document.getElementById("caption");
-            if (cap) { cap.hidden = false; cap.textContent = "Counting down to 3:00 PM Central"; }
+            if (cap) { cap.hidden = false; cap.textContent = "Counting down to Monday, Dec 21, 3:00 PM Central"; }
           } else {
             stateEl.hidden = true;
             stateEl.textContent = "";
