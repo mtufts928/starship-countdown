@@ -18,7 +18,7 @@
     "stageSepPAny": 0.96198,
     "rangeLow": 93,
     "rangeHigh": null,
-    "stageSepGeneratedAtMs": 1797873252108,
+    "stageSepGeneratedAtMs": 1797873852354,
     "note": "A prediction for fun, not an official forecast. SpaceX has not posted a weather chance for Monday, so the blend starts from the weather model's chance of at least one good hour in the window, 96%.",
     "beforePublishedRules": 86,
     "weatherModelPercent": 93,
@@ -77,7 +77,7 @@
     "correctionPoints": 0,
     "standInAfterCorrection": 99,
     "observations": {
-      "checkedAt": "2026-12-21T11:18:03-06:00",
+      "checkedAt": "2026-12-21T11:28:39-06:00",
       "points": 3,
       "choice": true,
       "airports": [
@@ -128,12 +128,12 @@
         {
           "id": "KCRP",
           "name": "Corpus Christi",
-          "raw": "METAR KCRP 211651Z 20004KT 9SM FEW004 BKN007 OVC010 17/17 A3000 RMK AO2 SLP158 T01720167",
-          "at": "2026-12-21T10:51-06:00",
-          "atLabel": "10:51 AM CT",
-          "visibilityMiles": 9.0,
-          "windKt": 4,
-          "sky": "FEW004 BKN007 OVC010",
+          "raw": "SPECI KCRP 211723Z 19006KT 10SM SCT008 BKN012 OVC020 17/17 A2999 RMK AO2 T01720167",
+          "at": "2026-12-21T11:23-06:00",
+          "atLabel": "11:23 AM CT",
+          "visibilityMiles": 10.0,
+          "windKt": 6,
+          "sky": "SCT008 BKN012 OVC020",
           "mist": ""
         },
         {
@@ -161,11 +161,11 @@
         {
           "id": "PTIT2",
           "name": "Port Isabel",
-          "at": "2026-12-21T10:30-06:00",
-          "atLabel": "10:30 AM CT",
-          "windKt": 0,
-          "gustKt": 1,
-          "windDir": null
+          "at": "2026-12-21T10:48-06:00",
+          "atLabel": "10:48 AM CT",
+          "windKt": 3,
+          "gustKt": 5,
+          "windDir": "320"
         }
       ],
       "balloon": {
@@ -234,7 +234,7 @@
         "the 6:00 AM CT Brownsville balloon put the freezing level aloft near 12,060 ft and found only thin moist pockets there (thickest about 769 ft), so it did not move the number"
       ],
       "surfaceNotes": [
-        "surface wind near the launch site was at most about 0 knots",
+        "surface wind near the launch site was at most about 3 knots",
         "visibility near the launch site was 10 miles"
       ],
       "skyNotes": [
@@ -242,7 +242,7 @@
         "Brownsville CLR at 10:53 AM CT",
         "Harlingen CLR at 10:52 AM CT",
         "McAllen CLR at 10:53 AM CT",
-        "Corpus Christi FEW004 BKN007 OVC010 at 10:51 AM CT",
+        "Corpus Christi SCT008 BKN012 OVC020 at 11:23 AM CT",
         "Rockport OVC020 at 10:53 AM CT"
       ],
       "padWindPoints": 0,
@@ -261,7 +261,7 @@
     "ceilingBeforeObservations": 74,
     "predictionBeforeObservations": 74
   },
-  "updatedAt": "2026-12-21T11:18:07-06:00",
+  "updatedAt": "2026-12-21T11:28:40-06:00",
   "history": [
     {
       "t": 1797278428626,
@@ -5564,6 +5564,27 @@
       },
       "predictionBeforeObservations": 74,
       "observationPoints": 3
+    },
+    {
+      "t": 1797874120895,
+      "percent": 96,
+      "proxyPercent": 86,
+      "shownPercent": 77,
+      "spacex": null,
+      "stageSepPOpen": 0.932,
+      "stageSepPAny": 0.96198,
+      "stageSepGeneratedAtMs": 1797873852354,
+      "criteria": {
+        "padWind": 0,
+        "padGust": 0,
+        "precip": 0.01,
+        "lightning": 0.002,
+        "cloudDeck": 0.259,
+        "visibility": 0,
+        "upperWind": 0.061
+      },
+      "predictionBeforeObservations": 74,
+      "observationPoints": 3
     }
   ],
   "spacexSunday": {
@@ -5574,12 +5595,12 @@
     "text": "Teams are monitoring weather conditions which are currently 45% favorable for liftoff"
   },
   "display": {
-    "mikeExplain": "For Monday's 3:00 PM launch, SpaceX has not posted a weather chance for Monday, so the blend starts from the weather model's chance of at least one good hour in the window, 96%. That is then compared with how often Florida Falcon 9 and Falcon Heavy launches actually went when their weather forecast was about the same. Counting technical scrubs and unknown no-launches as misses gives 86%. Leaving those out and weighting the three weather groups, the learned weather rate is 99%. No later correction is applied yet. Starship has too few past attempts, so Falcon is the stand-in. That 99% is then capped by the published launch weather rules: pad wind, lightning, thick cloud reaching freezing air aloft, and upper-level winds. The strictest rule right now is thick cloud reaching freezing air aloft, with a 26% chance of being violated, so the chance that rule is clear is 74%. Before looking at observations, the prediction could not be higher than that, which gives 74%. That ceiling is a choice, not a published formula. Real weather observations are now folded in. For thick cloud reaching freezing air aloft: a pilot report near McAllen at 9:22 AM CT gave cloud tops at 1,500 ft, far below the freezing level aloft of about 12,060 ft; the 6:00 AM CT Brownsville balloon put the freezing level aloft near 12,060 ft and found only thin moist pockets there (thickest about 769 ft), so it did not move the number. Airport reports on the ground: Port Isabel CLR at 10:53 AM CT; Brownsville CLR at 10:53 AM CT; Harlingen CLR at 10:52 AM CT; McAllen CLR at 10:53 AM CT; Corpus Christi FEW004 BKN007 OVC010 at 10:51 AM CT; Rockport OVC020 at 10:53 AM CT. Surface wind near the launch site was at most about 0 knots. Visibility near the launch site was 10 miles. Low cloud or mist at the ground is not the same as thick cloud reaching freezing air aloft, so clearing at the ground does not raise the number by itself. The airport reports and the coastal stations at Brazos Santiago and Port Isabel are used only to check pad wind and visibility, and they showed no problem. Together, the observations move the thick-cloud clear chance by +3 points. The ceiling after observations is 77%, so Mike's prediction is 77%, up from 74% before observations. How much each observation moves the number is a choice, not a published formula, and it is limited to 5 points. Extra forecasts, such as the airport forecasts, the Visit Starbase brief, and the weather model's own cloud breakdown, are not counted again. Satellite and radar pictures are not read automatically, so they are not part of the number. SpaceX has not posted a weather chance for Monday, so Sunday's 45% is not used. Past Falcon windows are also kept as learning points, including launches where weather was a concern and launches where weather was not an issue. Technical scrubs are never used as weather learning points. Among nearby past forecasts, leaving technical scrubs and unknown no-launches out, 99% launched. This is a prediction for fun, not an official forecast.",
+    "mikeExplain": "For Monday's 3:00 PM launch, SpaceX has not posted a weather chance for Monday, so the blend starts from the weather model's chance of at least one good hour in the window, 96%. That is then compared with how often Florida Falcon 9 and Falcon Heavy launches actually went when their weather forecast was about the same. Counting technical scrubs and unknown no-launches as misses gives 86%. Leaving those out and weighting the three weather groups, the learned weather rate is 99%. No later correction is applied yet. Starship has too few past attempts, so Falcon is the stand-in. That 99% is then capped by the published launch weather rules: pad wind, lightning, thick cloud reaching freezing air aloft, and upper-level winds. The strictest rule right now is thick cloud reaching freezing air aloft, with a 26% chance of being violated, so the chance that rule is clear is 74%. Before looking at observations, the prediction could not be higher than that, which gives 74%. That ceiling is a choice, not a published formula. Real weather observations are now folded in. For thick cloud reaching freezing air aloft: a pilot report near McAllen at 9:22 AM CT gave cloud tops at 1,500 ft, far below the freezing level aloft of about 12,060 ft; the 6:00 AM CT Brownsville balloon put the freezing level aloft near 12,060 ft and found only thin moist pockets there (thickest about 769 ft), so it did not move the number. Airport reports on the ground: Port Isabel CLR at 10:53 AM CT; Brownsville CLR at 10:53 AM CT; Harlingen CLR at 10:52 AM CT; McAllen CLR at 10:53 AM CT; Corpus Christi SCT008 BKN012 OVC020 at 11:23 AM CT; Rockport OVC020 at 10:53 AM CT. Surface wind near the launch site was at most about 3 knots. Visibility near the launch site was 10 miles. Low cloud or mist at the ground is not the same as thick cloud reaching freezing air aloft, so clearing at the ground does not raise the number by itself. The airport reports and the coastal stations at Brazos Santiago and Port Isabel are used only to check pad wind and visibility, and they showed no problem. Together, the observations move the thick-cloud clear chance by +3 points. The ceiling after observations is 77%, so Mike's prediction is 77%, up from 74% before observations. How much each observation moves the number is a choice, not a published formula, and it is limited to 5 points. Extra forecasts, such as the airport forecasts, the Visit Starbase brief, and the weather model's own cloud breakdown, are not counted again. Satellite and radar pictures are not read automatically, so they are not part of the number. SpaceX has not posted a weather chance for Monday, so Sunday's 45% is not used. Past Falcon windows are also kept as learning points, including launches where weather was a concern and launches where weather was not an issue. Technical scrubs are never used as weather learning points. Among nearby past forecasts, leaving technical scrubs and unknown no-launches out, 99% launched. This is a prediction for fun, not an official forecast.",
     "forecastText": "Monday's launch window is 3:00 to 4:15 PM Central. At the launch site, at 3:00 PM the forecast is mostly sunny, about 69 degrees, with wind from the east at 5 mph, and at 4:00 PM it is sunny, about 68 degrees, with wind from the east at 5 mph.",
     "forecastOdds": "The weather model's chance of good weather is 93% when the window opens, and 96% for at least one good hour before 4:15 PM. For watching, it gives a 100% chance of a good view.",
     "forecastRules": "Chance each weather rule is a problem during the window: pad winds 0%, wind gusts 0%, rain 1%, lightning 0%, thick cloud 26%, visibility 0%, upper-level winds 6%. Thick cloud is the main concern. The weather model calls its confidence high.",
-    "forecastFrom": "Forecast from the weather model update at 11:14 AM Central, Monday.",
-    "status": "Monday forecast from the weather model update at 11:14 AM Central, Monday.",
+    "forecastFrom": "Forecast from the weather model update at 11:24 AM Central, Monday.",
+    "status": "Monday forecast from the weather model update at 11:24 AM Central, Monday.",
     "plain": "For Monday's 3:00 PM window, the weather model's chance at window open is 93%."
   }
 }
