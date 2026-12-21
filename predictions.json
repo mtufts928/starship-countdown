@@ -18,7 +18,7 @@
     "stageSepPAny": 0.96096,
     "rangeLow": 93,
     "rangeHigh": null,
-    "stageSepGeneratedAtMs": 1797885252865,
+    "stageSepGeneratedAtMs": 1797885852062,
     "note": "A prediction for fun, not an official forecast. SpaceX has not posted a weather chance for Monday, so the blend starts from the weather model's chance of at least one good hour in the window, 96%.",
     "beforePublishedRules": 86,
     "weatherModelPercent": 93,
@@ -155,7 +155,7 @@
         "hrrr": "2026-12-21T19:00:00+00:00"
       },
       "failed": [],
-      "computedAt": "2026-12-21T14:34:58-06:00",
+      "computedAt": "2026-12-21T14:45:51-06:00",
       "independent": true,
       "usesStageSepOutput": false,
       "usesSpaceX": false
@@ -191,10 +191,10 @@
         "16:15"
       ],
       "method": "Window chance: same rule formulas as Mike's independent prediction, counting each rule as clear if it clears at some time from the liftoff target to window close. Never below the chance at the liftoff target. Independent of StageSep's output and SpaceX's percentage.",
-      "computedAt": "2026-12-21T14:37:40-06:00"
+      "computedAt": "2026-12-21T14:46:12-06:00"
     }
   },
-  "updatedAt": "2026-12-21T14:34:58-06:00",
+  "updatedAt": "2026-12-21T14:45:51-06:00",
   "history": [
     {
       "t": 1797278428626,
@@ -6061,6 +6061,35 @@
       },
       "predictionBeforeObservations": 90,
       "observationPoints": 0
+    },
+    {
+      "t": 1797885951769,
+      "percent": 96,
+      "proxyPercent": 86,
+      "shownPercent": 90,
+      "spacex": null,
+      "stageSepPOpen": 0.929,
+      "stageSepPAny": 0.96096,
+      "stageSepGeneratedAtMs": 1797885852062,
+      "criteria": {
+        "padWind": 0.01,
+        "precip": 0.01,
+        "lightning": 0.01,
+        "upperWind": 0.01,
+        "cloudDeck": 0.06
+      },
+      "independent": true,
+      "stageSepCriteria": {
+        "padWind": 0,
+        "padGust": 0,
+        "precip": 0.01,
+        "lightning": 0.002,
+        "cloudDeck": 0.009,
+        "visibility": 0,
+        "upperWind": 0.058
+      },
+      "predictionBeforeObservations": 90,
+      "observationPoints": 0
     }
   ],
   "spacexSunday": {
@@ -6075,8 +6104,8 @@
     "forecastText": "Monday's launch window is 3:00 to 4:15 PM Central. At the launch site, at 3:00 PM the forecast is sunny, about 68 degrees, with wind from the east at 5 mph, and at 4:00 PM it is sunny, about 69 degrees, with wind from the east-southeast at 5 mph.",
     "forecastOdds": "StageSep's chance of good weather is 93% when the window opens, and 96% for at least one good hour before 4:15 PM. For watching, it gives a 100% chance of a good view.",
     "forecastRules": "StageSep's chance that each weather rule is a problem during the window: pad winds 0%, wind gusts 0%, rain 1%, lightning 0%, thick cloud 1%, visibility 0%, upper-level winds 6%. StageSep calls its confidence high.",
-    "forecastFrom": "StageSep update at 2:34 PM Central, Monday.",
-    "status": "StageSep update at 2:34 PM Central, Monday.",
+    "forecastFrom": "StageSep update at 2:44 PM Central, Monday.",
+    "status": "StageSep update at 2:44 PM Central, Monday.",
     "plain": "For Monday's 3:00 PM window, StageSep's chance at window open is 93%."
   }
 }
