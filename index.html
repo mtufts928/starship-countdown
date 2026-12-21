@@ -890,7 +890,39 @@
         }).map((x) => x.rule);
         const top = ordered[0];
         const topIsMain = top && (top.violation || 0) >= 0.10;
-        for (const rule of ordered) {
+        // Mike, Dec 21, 2026 1:11 PM CT: list only factors that are a real concern,
+        // are changing, or may become a concern. Hide the quiet 0% and 1% lines.
+        const fHist = preds && Array.isArray(preds.history) ? preds.history.filter((h) => isToday(h.t) && h.shownPercent != null) : [];
+        const fCur = fHist.length ? fHist[fHist.length - 1] : null;
+        let fAgo = null;
+        if (fCur) {
+          for (const h of fHist) if (h.t <= fCur.t - 60 * 60 * 1000) fAgo = h;
+          if (!fAgo && fHist.length >= 2) fAgo = fHist[0];
+        }
+        const reasons = {};
+        const shownRules = ordered.filter((rule) => {
+          const now = Math.round((rule.violation || 0) * 100);
+          const why = [];
+          if (now >= 5) why.push("concern");
+          if (fCur && fAgo && fAgo !== fCur) {
+            const a = fAgo.criteria && fAgo.criteria[rule.id] != null ? Math.round(fAgo.criteria[rule.id] * 100) : null;
+            const b = fCur.criteria && fCur.criteria[rule.id] != null ? Math.round(fCur.criteria[rule.id] * 100) : now;
+            if (a != null && Math.abs(b - a) >= 2) why.push("changing");
+            const sa = fAgo.stageSepCriteria && fAgo.stageSepCriteria[rule.id] != null ? Math.round(fAgo.stageSepCriteria[rule.id] * 100) : null;
+            const sb = fCur.stageSepCriteria && fCur.stageSepCriteria[rule.id] != null ? Math.round(fCur.stageSepCriteria[rule.id] * 100) : null;
+            if (sa != null && sb != null && Math.abs(sb - sa) >= 2) why.push("changing");
+          }
+          const ssNow = fCur && fCur.stageSepCriteria && fCur.stageSepCriteria[rule.id] != null ? Math.round(fCur.stageSepCriteria[rule.id] * 100) : null;
+          if (ssNow != null && ssNow >= 10) why.push("stagesep");
+          reasons[rule.id] = why;
+          return why.length > 0;
+        });
+        if (!shownRules.length) {
+          const li = document.createElement("li");
+          li.textContent = "No weather rule is a real concern right now, and none has changed much in the last hour.";
+          list.appendChild(li);
+        }
+        for (const rule of shownRules) {
           const li = document.createElement("li");
           const chance = rule.violation || 0;
           const isMain = chance >= 0.10;
@@ -906,6 +938,11 @@
             upperWind: "These are winds high in the atmosphere, not the wind at the ground, and they can push the rocket off course as it climbs."
           };
           if (explain[rule.id]) text += " " + explain[rule.id];
+          const why = reasons[rule.id] || [];
+          if (!why.includes("concern")) {
+            if (why.includes("changing")) text += " Not a big concern now, but it has changed in the last hour.";
+            else if (why.includes("stagesep")) text += " Not a big concern in Mike's prediction, but StageSep puts its chance of being a problem at " + Math.round(fCur.stageSepCriteria[rule.id] * 100) + "%.";
+          }
           li.textContent = text;
           list.appendChild(li);
         }
