@@ -45,6 +45,18 @@
       letter-spacing: 0.22em;
       text-transform: uppercase;
     }
+    .catchclock { margin: 22px auto 0; max-width: 28rem; }
+    .catchclock .label { margin-top: 0; }
+    .catchclock .clock {
+      margin: 6px 0 0;
+      color: #f4f8fb;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(2rem, 9vw, 3.2rem);
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+    .catchclock .when { margin: 8px 0 0; color: #d5dee6; font-size: 0.95rem; }
     .label {
       margin: 28px 0 0;
       color: #9aa7b2;
@@ -359,6 +371,11 @@
       <p class="label">Time until launch</p>
       <div id="countdown"><span class="cdgrp"><span class="cddig" id="cdH">--</span><span class="cdunit">Hours</span></span><span class="cdsep">:</span><span class="cdgrp"><span class="cddig" id="cdM">--</span><span class="cdunit">Minutes</span></span><span class="cdsep">:</span><span class="cdgrp"><span class="cddig" id="cdS">--</span><span class="cdunit">Seconds</span></span></div>
       <p id="caption">Counting down to Monday, Dec 21, 3:00 PM Central</p>
+      <div class="catchclock" id="catchClock">
+        <p class="label" id="catchLabel">Time until booster catch</p>
+        <p class="clock" id="catchTime">--:--:--</p>
+        <p class="when" id="catchWhen"></p>
+      </div>
       <div class="simple">
         <div>
           <p class="who">SpaceX says</p>
@@ -478,6 +495,41 @@
       document.getElementById("cdS").textContent = parts[2];
     }
     let updatesOff = false;
+
+    const BOOSTER_CATCH_AFTER_MS = (6 * 60 + 29) * 1000;
+    const SHIP_CATCH_AFTER_MS = (22 * 3600 + 32 * 60 + 9) * 1000;
+    function ctWhen(ms) {
+      const tz = "America/Chicago";
+      const weekday = new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "long" }).format(new Date(ms));
+      const month = new Intl.DateTimeFormat("en-US", { timeZone: tz, month: "short" }).format(new Date(ms));
+      const day = new Intl.DateTimeFormat("en-US", { timeZone: tz, day: "numeric" }).format(new Date(ms));
+      const time = new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" }).format(new Date(ms));
+      return weekday + ", " + month + " " + day + ", " + time + " Central";
+    }
+    function tickCatch() {
+      const box = document.getElementById("catchClock");
+      if (!box) return;
+      const now = Date.now();
+      const boosterAt = OPEN + BOOSTER_CATCH_AFTER_MS;
+      const shipAt = OPEN + SHIP_CATCH_AFTER_MS;
+      const label = document.getElementById("catchLabel");
+      const time = document.getElementById("catchTime");
+      const when = document.getElementById("catchWhen");
+      if (now < boosterAt) {
+        label.textContent = "Time until booster catch";
+        time.textContent = hms(boosterAt - now);
+        when.textContent = "Planned " + ctWhen(boosterAt) + ", about 6 and a half minutes after liftoff. This assumes liftoff at the start of the window.";
+      } else if (now < shipAt) {
+        label.textContent = "Time until Starship return catch";
+        time.textContent = hms(shipAt - now);
+        when.textContent = "This clock starts once the booster is back. Planned ship catch " + ctWhen(shipAt) + ", about 22 and a half hours after liftoff. This assumes liftoff at the start of the window, and that the booster was brought back.";
+      } else {
+        label.textContent = "Starship return catch";
+        time.textContent = "00:00:00";
+        when.textContent = "The planned ship catch time, " + ctWhen(shipAt) + ", has passed.";
+      }
+    }
+
     function tick() {
       const now = Date.now();
       const caption = document.getElementById("caption");
@@ -1254,6 +1306,8 @@
 
     tick();
     setInterval(tick, 1000);
+    tickCatch();
+    setInterval(tickCatch, 1000);
     setInterval(paintAges, 15000);
     load();
     setInterval(load, 30000);
