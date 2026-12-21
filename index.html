@@ -194,14 +194,11 @@
     .trendline svg { display: block; width: 84px; height: 66px; margin: 0; }
     .trendword { display: block; white-space: nowrap; }
     @media (max-width: 639px) {
-      .trendline { font-size: 0.58rem; letter-spacing: 0.04em; }
+      .trendline { font-size: 0.75rem; letter-spacing: 0.04em; }
       .trendline svg { width: 58px; height: 46px; }
     }
-    #aiPct.pulse { animation: mikePulse 1.6s ease-in-out infinite; display: inline-block; }
-    @keyframes mikePulse {
-      0%, 100% { opacity: 0.38; transform: scale(0.92); text-shadow: none; filter: brightness(0.7); }
-      50% { opacity: 1; transform: scale(1.12); text-shadow: 0 0 22px rgba(125, 206, 160, 0.95), 0 0 40px rgba(125, 206, 160, 0.55); filter: brightness(1.35); }
-    }
+    /* Mike, Dec 21, 2026: no pulse on Mike's prediction number; it stays at full strength. */
+    #aiPct { opacity: 1; }
     .checkedline {
       margin: 4px 0 0;
       color: #7dcea0;
@@ -222,7 +219,7 @@
       font-variant-numeric: tabular-nums;
     }
     @media (max-width: 639px) {
-      .ageline { font-size: 0.52rem; letter-spacing: 0.02em; }
+      .ageline { font-size: 0.75rem; letter-spacing: 0.02em; }
     }
 
     .tech {
@@ -291,11 +288,13 @@
     .objsrc { margin: 8px 0 0; color: #9aa7b2; font-size: 0.8rem; }
     .scrubreason { margin: 12px 0 0; color: #e8eef2; font-size: 1.02rem; line-height: 1.4; }
     .rule { display: none; }
-    @media (max-width: 400px) { .hourlab.odd { display: none; } }
+    /* Hour labels stay visible on narrow phones. */
+    .catchbasis { margin: 10px auto 0; max-width: 40rem; color: #d5dee6; font-size: 0.9rem; line-height: 1.4; text-align: center; }
+    .catchdur { margin: 6px 0 0; color: #9aa7b2; font-size: 0.85rem; }
   
 
     .scoreboard {
-      margin: 0 0 22px;
+      margin: 28px 0 0;
       padding: 14px 14px 16px;
       border: 1px solid #2a4034;
       border-radius: 14px;
@@ -369,49 +368,27 @@
 </head>
 <body>
   <main>
-    <section class="scoreboard" aria-label="Scoreboard">
-      <h2>Scoreboard · season total</h2>
-      <p class="winner">StageSep leads</p>
-      <div class="scores">
-        <div class="lead"><p class="who">StageSep</p><p class="num wm">95.7</p></div>
-        <div><p class="who">SpaceX says</p><p class="num sx">83.2</p></div>
-        <div><p class="who">Mike's prediction</p><p class="num mk">75.2</p></div>
-      </div>
-      <p class="why">Sunday, Dec 20 was scrubbed for a ground-side issue, but the weather in that window is scored anyway. The estimate is that weather would have allowed a launch about 20% of the time. That estimate counts as the result, and Sunday gets weight 3 because the weather stayed questionable until close to launch. The top two scores were 35.4 points apart, so each score is then multiplied by 35.4 divided by 100.</p>
-      <details>
-        <summary>Click to see formula that determines winner</summary>
-        <p>If the weather was good enough to launch, the result counts as 100. If it was not, the result counts as 0. If the attempt never launched, the result is the estimated chance, from 0 to 100, that the weather would have allowed a launch during the window. That estimate is an educated guess from the weather that was observed, not a launch that happened.</p>
-        <p>How far off = the difference between the prediction and that result.</p>
-        <p>Accuracy = 100 − how far off.</p>
-        <p>Score for one launch = accuracy + hours before the window opens.</p>
-        <p>That score is then multiplied by how hard the weather was to call. Clear weather that launched counts 1. Weather that was a concern most of the time and was scrubbed for weather also counts 1. Weather that stayed questionable until close to launch counts 3. If an attempt is called off for something other than weather, it can still be scored from an estimate of how likely the weather was to allow a launch.</p>
-        <p>After that, the scores for that launch are multiplied by how far apart the top two scores are, divided by 100. This applies on days with no real weather concern, on bad-weather days, and on questionable days. The closer the top two are, the less that launch adds. The further apart they are, the more one stands out as the winner. If the top two are the same, that launch adds nothing.</p>
-        <p>The season total adds up those scores. The highest total leads.</p>
-        <p>Adding the hours is the way lead time is counted here. That add-on, the weights 1 and 3, and dividing the gap by 100 are choices, not rules that were set separately.</p>
-        <p>Sunday, Dec 20 was scrubbed for a ground-side issue. The result used here is 20, an educated estimate that weather would have allowed a launch about 20% of the time. Accuracy is 100 minus how far each call was from 20. StageSep 10%, last updated at 2:54 PM CT, 0.1 hours ahead: 90 + 0.1 = 90.1, times weight 3 = 270.3. SpaceX 45%, posted at 11:40 AM CT, 3.3 hours ahead: 75 + 3.3 = 78.3, times weight 3 = 234.9. Mike's prediction 51%, made at 1:12 PM CT, 1.8 hours ahead: 69 + 1.8 = 70.8, times weight 3 = 212.4. Sunday counts at weight 3 because the weather stayed questionable until close to launch. The top two, StageSep 270.3 and SpaceX 234.9, are 35.4 apart. Times 35.4 divided by 100: StageSep 95.7, SpaceX 83.2, Mike's prediction 75.2.</p>
-        <p>Earlier Sunday, before 1:12 PM, Mike's prediction showed 32%. Against the 20% estimate, that earlier 32% was closer than SpaceX's 45%.</p>
-      </details>
-    </section>
-
     <header class="hero">
       <p class="kicker">Starbase · Flight 16</p>
       <h1>Starship</h1>
       <p class="label" id="launchLabel">Time until launch</p>
       <div id="countdown"><span class="cdgrp"><span class="cddig" id="cdH">--</span><span class="cdunit">Hours</span></span><span class="cdsep">:</span><span class="cdgrp"><span class="cddig" id="cdM">--</span><span class="cdunit">Minutes</span></span><span class="cdsep">:</span><span class="cdgrp"><span class="cddig" id="cdS">--</span><span class="cdunit">Seconds</span></span></div>
-      <p id="caption">Counting down to Monday, Dec 21, 3:00 PM Central</p>
+      <p id="caption">Counting down to the liftoff target, Monday, Dec 21, 3:10 PM Central</p>
       <p class="updatesstate" id="holdNote" hidden></p>
       <div class="returnclocks" id="catchClock">
         <div class="catchclock" id="boosterClock">
-          <p class="label" id="boosterLabel">Time until booster catch</p>
+          <p class="label" id="boosterLabel">Booster catch</p>
           <p class="clock" id="boosterTime">--:--:--</p>
           <p class="when" id="boosterWhen"></p>
         </div>
         <div class="catchclock" id="shipClock">
-          <p class="label" id="shipLabel">Time until Starship return catch</p>
+          <p class="label" id="shipLabel">Starship return catch</p>
           <p class="clock" id="shipTime">--:--:--</p>
+          <p class="catchdur" id="shipDur"></p>
           <p class="when" id="shipWhen"></p>
         </div>
       </div>
+      <p class="catchbasis" id="catchBasis"></p>
       <p class="updatesstate" id="catchPredNote" hidden></p>
       <div class="simple">
         <div>
@@ -435,6 +412,30 @@
           <p class="trendline" id="trend"></p>
         </div>
       </div>
+    <section class="scoreboard" aria-label="Scoreboard">
+      <h2>Scoreboard · season total</h2>
+      <p class="winner">StageSep leads</p>
+      <div class="scores">
+        <div><p class="who">SpaceX says</p><p class="num sx">83.2</p></div>
+        <div><p class="who">Mike's prediction</p><p class="num mk">75.2</p></div>
+        <div class="lead"><p class="who">StageSep</p><p class="num wm">95.7</p></div>
+      </div>
+      <details>
+        <summary>See how the winner is scored</summary>
+      <p class="why">Sunday, Dec 20 was scrubbed for a ground-side issue, but the weather in that window is scored anyway. The estimate is that weather would have allowed a launch about 20% of the time. That estimate counts as the result, and Sunday gets weight 3 because the weather stayed questionable until close to launch. The top two scores were 35.4 points apart, so each score is then multiplied by 35.4 divided by 100.</p>
+        <p>If the weather was good enough to launch, the result counts as 100. If it was not, the result counts as 0. If the attempt never launched, the result is the estimated chance, from 0 to 100, that the weather would have allowed a launch during the window. That estimate is an educated guess from the weather that was observed, not a launch that happened.</p>
+        <p>How far off = the difference between the prediction and that result.</p>
+        <p>Accuracy = 100 − how far off.</p>
+        <p>Score for one launch = accuracy + hours before the window opens.</p>
+        <p>That score is then multiplied by how hard the weather was to call. Clear weather that launched counts 1. Weather that was a concern most of the time and was scrubbed for weather also counts 1. Weather that stayed questionable until close to launch counts 3. If an attempt is called off for something other than weather, it can still be scored from an estimate of how likely the weather was to allow a launch.</p>
+        <p>After that, the scores for that launch are multiplied by how far apart the top two scores are, divided by 100. This applies on days with no real weather concern, on bad-weather days, and on questionable days. The closer the top two are, the less that launch adds. The further apart they are, the more one stands out as the winner. If the top two are the same, that launch adds nothing.</p>
+        <p>The season total adds up those scores. The highest total leads.</p>
+        <p>Adding the hours is the way lead time is counted here. That add-on, the weights 1 and 3, and dividing the gap by 100 are choices, not rules that were set separately.</p>
+        <p>Sunday, Dec 20 was scrubbed for a ground-side issue. The result used here is 20, an educated estimate that weather would have allowed a launch about 20% of the time. Accuracy is 100 minus how far each call was from 20. StageSep 10%, last updated at 2:54 PM CT, 0.1 hours ahead: 90 + 0.1 = 90.1, times weight 3 = 270.3. SpaceX 45%, posted at 11:40 AM CT, 3.3 hours ahead: 75 + 3.3 = 78.3, times weight 3 = 234.9. Mike's prediction 51%, made at 1:12 PM CT, 1.8 hours ahead: 69 + 1.8 = 70.8, times weight 3 = 212.4. Sunday counts at weight 3 because the weather stayed questionable until close to launch. The top two, StageSep 270.3 and SpaceX 234.9, are 35.4 apart. Times 35.4 divided by 100: StageSep 95.7, SpaceX 83.2, Mike's prediction 75.2.</p>
+        <p>Earlier Sunday, before 1:12 PM, Mike's prediction showed 32%. Against the 20% estimate, that earlier 32% was closer than SpaceX's 45%.</p>
+      </details>
+    </section>
+
       <div class="factors" id="factorBox">
         <p class="objlabel" id="factorHeading">Weather factors Mike's prediction is watching</p>
         <ul class="factorlist" id="factorList">
@@ -454,7 +455,7 @@
         <p class="objlabel">Mission objectives</p>
         <p class="objnote">These are the goals of the flight itself, not the weather.</p>
         <p class="objmain">The main goal is a double catch: bring both the Super Heavy booster and the Starship back to the launch tower and catch them. If both catches work, it would be the first time both stages of an orbital rocket are recovered.</p>
-        <p class="objmore">The booster catch is planned about 6 and a half minutes after liftoff. The ship is planned to deploy 24 Starlink satellites, stay up for more than 21 hours, and come back for its own catch about 22 and a half hours after liftoff, around 1:32 PM Central on Tuesday if it launches at 3:00 PM today.</p>
+        <p class="objmore">The booster catch is planned about 6 and a half minutes after liftoff. The ship is planned to deploy 24 Starlink satellites, stay up for more than 21 hours, and come back for its own catch about 22 and a half hours after liftoff, around 1:42 PM Central on Tuesday if it lifts off at the planned 3:10 PM target today.</p>
         <p class="objmore">That double catch is the headline, but this flight has several other objectives:</p>
         <ul class="objlist">
           <li>Get the booster back. On the last flight the boostback burn ended early because the booster ran low on fuel, so this time the main engines shut off about one second earlier and more fuel is held back for the return.</li>
@@ -488,11 +489,11 @@
         <div class="legend">
           <span><i class="sw" style="background:#3d5f78"></i>Earlier</span>
           <span><i class="sw" style="background:#4db3e6"></i>Latest</span>
-          <span><i class="sw" style="background:#c9962e"></i>Ahead</span>
+          <span><i class="sw" style="background:#9b7bd8"></i>Ahead</span>
         </div>
         <details>
           <summary>How to read this chart</summary>
-          <p class="when">Read the number on the bar. Blue bars are earlier readings of Mike's prediction. The bright blue bar is the latest reading. Gold bars are Mike's prediction for the hours still ahead, held at his current prediction. <span id="chartGoalHelp">The outlined gold bar is the 3:00 PM launch hour.</span> <span id="chartScale">The top line is 100%.</span></p>
+          <p class="when">Read the number on the bar. Blue bars are earlier readings of Mike's prediction. The bright blue bar is the latest reading. Purple bars are Mike's prediction for the hours still ahead, held at his current prediction. <span id="chartGoalHelp">The outlined bar is the launch hour.</span> <span id="chartScale">The top line is 100%.</span></p>
         </details>
       </div>
 
@@ -502,8 +503,8 @@
         <p class="when" id="forecastOdds">StageSep's chance of good weather is 71% when the window opens, and 90% for at least one good hour before 4:15 PM. For watching, it gives a 97% chance of a good view.</p>
         <p class="when" id="forecastRules">StageSep's chance that each weather rule is a problem during the window: pad winds 0%, wind gusts 0%, rain 3%, lightning 0%, thick cloud 36%, visibility 0%, upper-level winds 5%. Thick cloud is the main concern. The forecast models disagree on that cloud, and StageSep calls its confidence moderate.</p>
         <p class="when" id="forecastFrom">StageSep update at 5:44 PM Central, Sunday.</p>
-        <p class="when">The gold bars on Mike's prediction chart are Mike's prediction for the hours ahead, held at his current prediction. A forecast can change.</p>
-        <p id="status"></p>
+        <p class="when">The purple bars on Mike's prediction chart are Mike's prediction for the hours ahead, held at his current prediction. A forecast can change.</p>
+        <p id="status" hidden></p>
       </div>
 
       <footer>
@@ -515,7 +516,9 @@
     let OPEN = Date.parse("2026-12-21T21:00:00Z");
     let CLOSE = Date.parse("2026-12-21T22:15:00Z");
     const NEXT_OPEN = Date.parse("2026-12-21T21:00:00Z");
-    let launchOpen = NEXT_OPEN;
+    // SpaceX, Dec 21, 2026 2:12 PM CT: "Liftoff is targeted for 3:10 p.m. CT". The window still opens at 3:00 PM CT.
+    const PLANNED_LIFTOFF = Date.parse("2026-12-21T21:10:00Z");
+    let launchOpen = PLANNED_LIFTOFF;
     let launchDay = "2026-12-21";
     let captionText = "";
     let holdInfo = null;
@@ -550,10 +553,10 @@
       const now = Date.now();
       const ct = predsData && predsData.catchTarget ? predsData.catchTarget : null;
       const holdTarget = (holdInfo && holdInfo.state === "retargeted" && holdInfo.targetUtc && !Number.isNaN(Date.parse(holdInfo.targetUtc))) ? Date.parse(holdInfo.targetUtc) : null;
-      const baseLiftoff = (ct && ct.liftoffUtc && !Number.isNaN(Date.parse(ct.liftoffUtc))) ? Date.parse(ct.liftoffUtc) : (holdTarget != null ? holdTarget : OPEN);
+      const baseLiftoff = (ct && ct.liftoffUtc && !Number.isNaN(Date.parse(ct.liftoffUtc))) ? Date.parse(ct.liftoffUtc) : (holdTarget != null ? holdTarget : launchOpen);
       const boosterAt = (ct && ct.boosterCatchUtc && !Number.isNaN(Date.parse(ct.boosterCatchUtc))) ? Date.parse(ct.boosterCatchUtc) : (baseLiftoff + BOOSTER_CATCH_AFTER_MS);
       const shipAt = (ct && ct.shipCatchUtc && !Number.isNaN(Date.parse(ct.shipCatchUtc))) ? Date.parse(ct.shipCatchUtc) : (baseLiftoff + SHIP_CATCH_AFTER_MS);
-      const basisNote = (ct && ct.liftoffSource) ? ("Based on liftoff time (" + ct.liftoffSource + ").") : (holdTarget != null ? ("Based on the new target liftoff time" + (holdInfo.source ? " from " + holdInfo.source : "") + ".") : "This assumes liftoff at the start of the window.");
+      const basisNote = (ct && ct.liftoffSource) ? ("Based on liftoff time (" + ct.liftoffSource + ").") : (holdTarget != null ? ("Based on the new target liftoff time" + (holdInfo.source ? " from " + holdInfo.source : "") + ".") : (launchOpen !== OPEN ? ("This assumes liftoff at the planned " + ctClock(launchOpen) + " Central liftoff target.") : "This assumes liftoff at the start of the window."));
       const heldWord = (holdInfo && holdInfo.state === "held" && !ct) ? " (countdown hold reported)" : "";
       const heldNote = (holdInfo && holdInfo.state === "held" && !ct) ? " Countdown hold reported; this time stays planned until a new launch time is posted." : "";
       // All three clocks stay on the page together. After a planned time passes, that clock stays at 00:00:00 with a note; no clock replaces another.
@@ -563,9 +566,9 @@
       const bWhen = document.getElementById("boosterWhen");
       if (now < boosterAt) {
         bBox.classList.remove("passed");
-        bLabel.textContent = "Time until booster catch" + heldWord;
+        bLabel.textContent = "Booster catch" + heldWord;
         bTime.textContent = hms(boosterAt - now);
-        bWhen.textContent = "Planned " + ctWhen(boosterAt) + ", about 6 and a half minutes after liftoff. " + basisNote + heldNote;
+        bWhen.textContent = "Planned " + ctWhen(boosterAt) + ", about 6 and a half minutes after liftoff.";
       } else {
         bBox.classList.add("passed");
         bLabel.textContent = "Booster catch";
@@ -576,11 +579,30 @@
       const sLabel = document.getElementById("shipLabel");
       const sTime = document.getElementById("shipTime");
       const sWhen = document.getElementById("shipWhen");
+      const sDur = document.getElementById("shipDur");
+      const basis = document.getElementById("catchBasis");
+      if (basis) {
+        const anyAhead = now < boosterAt || now < shipAt;
+        basis.hidden = !anyAhead;
+        basis.textContent = anyAhead ? (basisNote + heldNote) : "";
+      }
+      if (sDur) {
+        if (now < shipAt) {
+          const left = shipAt - now;
+          const hrs = Math.floor(left / 3600000);
+          const mins = Math.floor((left % 3600000) / 60000);
+          sDur.textContent = hrs >= 1 ? ("in " + hrs + " hr" + (mins ? " " + mins + " min" : "")) : ("in " + mins + " min");
+          sDur.hidden = false;
+        } else {
+          sDur.textContent = "";
+          sDur.hidden = true;
+        }
+      }
       if (now < shipAt) {
         sBox.classList.remove("passed");
-        sLabel.textContent = "Time until Starship return catch" + heldWord;
+        sLabel.textContent = "Starship return catch" + heldWord;
         sTime.textContent = hms(shipAt - now);
-        sWhen.textContent = "Planned ship catch " + ctWhen(shipAt) + ", about 22 and a half hours after liftoff, after the booster is back. " + basisNote + heldNote;
+        sWhen.textContent = "Planned ship catch " + ctWhen(shipAt) + ", about 22 and a half hours after liftoff, after the booster is back.";
       } else {
         sBox.classList.add("passed");
         sLabel.textContent = "Starship return catch";
@@ -621,7 +643,7 @@
       const month = new Intl.DateTimeFormat("en-US", { timeZone: tz, month: "short" }).format(new Date(ms));
       const day = new Intl.DateTimeFormat("en-US", { timeZone: tz, day: "numeric" }).format(new Date(ms));
       const time = new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" }).format(new Date(ms));
-      return "Counting down to " + weekday + ", " + month + " " + day + ", " + time + " Central";
+      return "Counting down to the liftoff target, " + weekday + ", " + month + " " + day + ", " + time + " Central";
     }
     function applyHold(preds) {
       // Countdown hold handling: a reported new target moves the launch clock; a hold with no new time is only marked.
@@ -632,7 +654,7 @@
         const t = holdInfo.targetUtc ? Date.parse(holdInfo.targetUtc) : NaN;
         if (!Number.isNaN(t)) {
           launchOpen = t;
-          captionText = captionFor(t).replace("Counting down to", "Counting down to the new target,");
+          captionText = captionFor(t).replace("Counting down to the liftoff target,", "Counting down to the new target,");
         } else {
           holdInfo = null;
         }
@@ -655,12 +677,18 @@
       tickCatch();
     }
 
+    function plannedLiftoffFor(windowOpenMs) {
+      // Use the announced liftoff target only while it belongs to this window; a later launch falls back to its window open.
+      if (PLANNED_LIFTOFF >= windowOpenMs && PLANNED_LIFTOFF < windowOpenMs + 75 * 60 * 1000 && Math.abs(windowOpenMs - NEXT_OPEN) < 1000) return PLANNED_LIFTOFF;
+      return windowOpenMs;
+    }
+
     function applyLaunch(latest) {
       const iso = latest && latest.config && latest.config.windowOpenUTC;
       const ms = iso ? Date.parse(iso) : NaN;
       if (Number.isNaN(ms)) return;
-      launchOpen = ms;
       OPEN = ms;
+      launchOpen = plannedLiftoffFor(ms);
       const closeIso = latest.config.windowCloseUTC;
       const closeMs = closeIso ? Date.parse(closeIso) : NaN;
       if (!Number.isNaN(closeMs)) CLOSE = closeMs;
@@ -794,7 +822,8 @@
       const rows = past.concat(future);
       const svg = document.getElementById("chart");
       const W = 720, H = 280;
-      const left = 42, right = 10, top = 28, bottom = 36;
+      const left = 42, right = 10, top = 54, bottom = 36;
+      const NOW_Y = 12, GOAL_TAG_Y = 29, GOAL_PCT_Y = 47;
       const plotW = W - left - right;
       const plotH = H - top - bottom;
       const peak = rows.reduce((m, r) => Math.max(m, r.pct), 0);
@@ -820,22 +849,23 @@
         let label = "#9bb4c6";
         let stroke = "none";
         if (r.kind === "latest") { fill = "#4db3e6"; label = "#bfe6fb"; }
-        if (r.kind === "forecast" || r.kind === "launch") { fill = "#c9962e"; label = "#f0d48a"; }
-        if (r.kind === "launch") { fill = "#f0b429"; stroke = "#fff4cc"; }
+        if (r.kind === "forecast") { fill = "#9b7bd8"; label = "#d9c9f5"; }
+        if (r.kind === "launch") { fill = "#9b7bd8"; stroke = "#ffffff"; label = "#d9c9f5"; }
         out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="${r.kind === "launch" ? 2 : 0}" />`;
-        const labelY = r.kind === "launch" ? y - 22 : y - 8;
+        const labelY = r.kind === "launch" ? GOAL_PCT_Y : y - 8;
         out += `<text x="${(x + barW / 2).toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" fill="#d5e4ee" font-size="12">${Math.round(pct)}%</text>`;
         const odd = i % 2 === 1 ? " odd" : "";
-        out += `<text class="hourlab${odd}" x="${(x + barW / 2).toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="${r.kind === "launch" ? "#f0b429" : "#9aa7b2"}" font-size="11">${ctHour(r.t).replace(" ", "")}</text>`;
+        out += `<text class="hourlab${odd}" x="${(x + barW / 2).toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="${r.kind === "launch" ? "#efe6ff" : "#9aa7b2"}" font-size="11"${r.kind === "launch" ? ' font-weight="700" text-decoration="underline"' : ""}>${ctHour(r.t).replace(" ", "")}</text>`;
         if (r.kind === "launch") {
-          out += `<text x="${(x + barW / 2).toFixed(1)}" y="${Math.max(12, y - 8).toFixed(1)}" text-anchor="middle" fill="#f0b429" font-size="9" letter-spacing="1">LAUNCH</text>`;
+          // Fixed rows above the plot: "now" on top, then LAUNCH, then the percent, so they never overlap.
+          out += `<text x="${(x + barW / 2).toFixed(1)}" y="${GOAL_TAG_Y}" text-anchor="middle" fill="#efe6ff" font-size="9" letter-spacing="1">${catchMode ? "CATCH" : "LAUNCH"}</text>`;
         }
       });
       const firstFuture = rows.findIndex((r) => r.kind === "forecast" || r.kind === "launch");
       if (firstFuture > 0) {
         const xdiv = left + firstFuture * (barW + gap) - gap / 2;
         out += `<line x1="${xdiv.toFixed(1)}" x2="${xdiv.toFixed(1)}" y1="${top}" y2="${(top + plotH).toFixed(1)}" stroke="#3d5163" stroke-dasharray="3 4" />`;
-        out += `<text x="${xdiv.toFixed(1)}" y="${top - 4}" text-anchor="middle" fill="#9aa7b2" font-size="10">now</text>`;
+        out += `<text x="${xdiv.toFixed(1)}" y="${NOW_Y}" text-anchor="middle" fill="#9aa7b2" font-size="10">now</text>`;
       }
       svg.innerHTML = out;
     }
@@ -1284,7 +1314,7 @@
       const ch = document.getElementById("chartHeading");
       if (ch) ch.textContent = catchMode ? "Mike's ship-catch prediction, plus the forecast" : "Mike's prediction today, plus the forecast";
       const cg = document.getElementById("chartGoalHelp");
-      if (cg) cg.textContent = catchMode ? "The outlined gold bar is the planned ship catch hour." : "The outlined gold bar is the 3:00 PM launch hour.";
+      if (cg) cg.textContent = catchMode ? "The outlined bar is the planned ship catch hour." : "The outlined bar is the launch hour.";
       const fch = document.getElementById("forecastHeading");
       if (fch) fch.textContent = catchMode ? "Forecast for the ship catch" : "Forecast for the launch";
 
@@ -1296,10 +1326,11 @@
         sx.textContent = "No report yet";
         sx.classList.add("noreport");
         const tsx0 = document.getElementById("topMeterSx");
-        if (tsx0) tsx0.style.width = "0%";
+        if (tsx0) { tsx0.style.width = "0%"; if (tsx0.parentElement) tsx0.parentElement.style.visibility = "hidden"; }
         sxn.textContent = (preds && preds.spacex && preds.spacex.note) ? preds.spacex.note : (catchMode ? "SpaceX has not posted a weather chance for the Starship return catch." : "SpaceX has not posted a weather chance for this launch.");
       } else {
         sx.classList.remove("noreport");
+        { const m0 = document.getElementById("topMeterSx"); if (m0 && m0.parentElement) m0.parentElement.style.visibility = ""; }
         sx.textContent = Math.round(preds.spacex.percent) + "%";
         const ms = document.getElementById("meterSx");
         const msn = document.getElementById("meterSxN");
@@ -1314,8 +1345,6 @@
         ain.textContent = "The estimate is not available yet.";
       } else {
         ai.textContent = Math.round(preds.ai.percent) + "%";
-        if (updatesOff) ai.classList.remove("pulse");
-        else ai.classList.add("pulse");
         const mm = document.getElementById("meterMike");
         const mmn = document.getElementById("meterMikeN");
         if (mm) mm.style.width = Math.round(preds.ai.percent) + "%";
@@ -1363,7 +1392,6 @@
           if (updatesOff) {
             stateEl.hidden = false;
             stateEl.textContent = "Updates are off.";
-            if (aiEl) aiEl.classList.remove("pulse");
             showClock(hms(launchOpen - Date.now()));
             const cap = document.getElementById("caption");
             if (cap) { cap.hidden = false; if (captionText) cap.textContent = captionText; }
@@ -1414,7 +1442,15 @@
         showFactors(latest, preds);
         showCompare(preds);
         rememberAges(latest, preds);
-        document.getElementById("status").textContent = (preds && preds.display && preds.display.status) ? preds.display.status : "StageSep update at 5:44 PM Central, Sunday.";
+        {
+          // Show the StageSep update line once: only in #status if it differs from the forecast block's line.
+          const st = document.getElementById("status");
+          const ff = document.getElementById("forecastFrom");
+          const stText = (preds && preds.display && preds.display.status) ? preds.display.status : "";
+          const dup = !stText || (ff && ff.textContent.trim() === stText.trim());
+          st.textContent = dup ? "" : stText;
+          st.hidden = dup;
+        }
       } catch (e) {
         document.getElementById("plain").textContent = "The weather odds could not be loaded. The countdown still works.";
       }
@@ -1437,12 +1473,8 @@
       for (const [id, ms] of Object.entries(map)) {
         const el = document.getElementById(id);
         if (!el) continue;
-        if (id === "weatherAge" && ms) {
-          const clock = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "numeric", minute: "2-digit" }).format(new Date(ms));
-          el.textContent = "Updated " + clock + " CT (" + ageText(ms) + ")";
-        } else {
-          el.textContent = ageText(ms);
-        }
+        // Same short age on every prediction box.
+        el.textContent = ageText(ms);
       }
     }
     function rememberAges(latest, preds) {
