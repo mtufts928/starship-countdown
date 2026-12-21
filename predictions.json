@@ -6231,15 +6231,5 @@
     "forecastFrom": "StageSep update at 3:04 PM Central, Monday.",
     "status": "StageSep update at 3:04 PM Central, Monday.",
     "plain": "For Monday's 3:00 PM window, StageSep's chance at window open is 93%."
-  },
-  "countdownHold": {
-    "state": "retargeted",
-    "targetUtc": "2026-12-21T21:14:00Z",
-    "plannedUtc": "2026-12-21T21:10:00Z",
-    "boosterCatchUtc": "2026-12-21T21:20:29Z",
-    "shipCatchUtc": "2026-12-22T19:46:09Z",
-    "source": "Launch Library 2",
-    "note": "New target: Launch Library 2 lists a new target time of 3:14 PM CT (status \"Launch in Flight\"). The launch clock and both catch clocks moved to match. Checked 3:15 PM CT, Monday.",
-    "checkedAt": "2026-12-21T15:15:33-06:00"
   }
 }
