@@ -236,6 +236,11 @@
     a { color: #d5e4ee; }
     #status { margin: 8px 0 0; color: #9aa7b2; font-size: 0.8rem; }
     .updatesstate { margin: 10px 0 0; color: #f0c36a; font-size: 0.95rem; }
+    .objective { margin: 16px auto 0; max-width: 38rem; text-align: left; }
+    .objlabel { margin: 0; color: #f0b429; font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; }
+    .objmain { margin: 6px 0 0; color: #f4f7fa; font-size: 1.05rem; line-height: 1.45; }
+    .objmore { margin: 8px 0 0; color: #c5d2dc; font-size: 0.95rem; line-height: 1.45; }
+    .objsrc { margin: 8px 0 0; color: #9aa7b2; font-size: 0.8rem; }
     .scrubreason { margin: 12px 0 0; color: #e8eef2; font-size: 1.02rem; line-height: 1.4; }
     .rule { display: none; }
     @media (max-width: 400px) { .hourlab.odd { display: none; } }
@@ -336,6 +341,13 @@
       <div id="countdown"><span class="cdgrp"><span class="cddig" id="cdH">--</span><span class="cdunit">Hours</span></span><span class="cdsep">:</span><span class="cdgrp"><span class="cddig" id="cdM">--</span><span class="cdunit">Minutes</span></span><span class="cdsep">:</span><span class="cdgrp"><span class="cddig" id="cdS">--</span><span class="cdunit">Seconds</span></span></div>
       <p id="caption">Counting down to 3:00 PM Central</p>
       <p class="when">Next attempt: Monday, Dec 21, 3:00 PM Central.</p>
+      <div class="objective">
+        <p class="objlabel">What to watch for</p>
+        <p class="objmain">The main goal is a double catch: bring both the Super Heavy booster and the Starship back to the launch tower and catch them. If both catches work, it would be the first time both stages of an orbital rocket are recovered.</p>
+        <p class="objmore">The booster catch is planned about 6 and a half minutes after liftoff. The ship is planned to deploy 24 Starlink satellites, stay up for more than 21 hours, and come back for its own catch about 22 and a half hours after liftoff, around 1:32 PM Central on Tuesday if it launches at 3:00 PM today.</p>
+        <p class="objmore">The heat shield is part of the test, but it is not the main goal. It has improved tiles, and three of the Starlink satellites carry cameras to photograph it. The ship only comes back to the launch site if the team decides it is healthy enough.</p>
+        <p class="objsrc">From <a href="https://www.spacex.com/launches/starship-flight-16">SpaceX's Flight 16 page</a>.</p>
+      </div>
       <p id="updatesState" class="updatesstate" hidden></p>
 
       <div class="simple">
