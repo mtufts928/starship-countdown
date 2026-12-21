@@ -401,15 +401,9 @@
 
     <section class="tech">
       <div class="panel">
-        <h2>The three chances</h2>
-        <div class="meters">
-          <div class="meter-row"><span class="name">SpaceX says</span><div class="track"><div class="fill spacex" id="meterSx"></div></div><span class="val" id="meterSxN">—</span></div>
-          <div class="meter-row"><span class="name">Mike's prediction</span><div class="track"><div class="fill mike" id="meterMike"></div></div><span class="val" id="meterMikeN">—</span></div>
-          <div class="meter-row"><span class="name">Weather model</span><div class="track"><div class="fill orig" id="meterOrig"></div></div><span class="val" id="meterOrigN">—</span></div>
-        </div>
-        <p class="note" id="mikeRange">Loading the range…</p>
+        <h2>How Mike's prediction works</h2>
         <details>
-          <summary>How Mike's prediction works</summary>
+          <summary>Show the explanation</summary>
           <p class="note" id="spacexNote">Loading SpaceX's weather chance…</p>
           <p class="note" id="aiNote">Loading the estimate…</p>
           <p class="note" id="plain">Loading the latest weather odds…</p>
@@ -945,17 +939,6 @@
         if (d.forecastRules && document.getElementById("forecastRules")) document.getElementById("forecastRules").textContent = d.forecastRules;
         if (d.forecastFrom && document.getElementById("forecastFrom")) document.getElementById("forecastFrom").textContent = d.forecastFrom;
         if (d.plain) document.getElementById("plain").textContent = d.plain;
-      }
-      const rangeEl = document.getElementById("mikeRange");
-      const low = preds && preds.ai && preds.ai.rangeLow != null ? Math.round(preds.ai.rangeLow) : null;
-      const high = preds && preds.ai && preds.ai.rangeHigh != null ? Math.round(preds.ai.rangeHigh) : null;
-      const sxNow = preds && preds.spacex ? preds.spacex.percent : null;
-      if (low == null) {
-        rangeEl.textContent = "";
-      } else if (high == null || sxNow == null) {
-        rangeEl.textContent = "Weather model " + low + "%.";
-      } else {
-        rangeEl.textContent = "Range: weather model " + low + "%, SpaceX " + high + "%.";
       }
       const mt = mikeTrend(preds);
       const mikeTrendEl = document.getElementById("mikeTrend");
