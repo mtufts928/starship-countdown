@@ -373,7 +373,7 @@
         <ul class="factorlist" id="factorList">
           <li>Pad winds, sustained, about 30 knots: 0% chance of being a problem.</li>
           <li>Lightning and electrified clouds: 0% chance of being a problem.</li>
-          <li>Thick cloud through freezing temperatures: 47% chance of being a problem. This is the main concern.</li>
+          <li>Thick cloud reaching freezing air aloft: 47% chance of being a problem. This is the main concern. This is about clouds high enough to be in below-freezing air, not freezing weather at the ground.</li>
           <li>Upper-level winds: 6% chance of being a problem.</li>
         </ul>
         <p class="factortrend" id="factorTrend" hidden></p>
@@ -830,8 +830,10 @@
         list.innerHTML = "";
         for (const rule of rules) {
           const li = document.createElement("li");
-          let text = rule.label + ": " + pctChance(rule.violation || 0) + "% chance of being a problem.";
+          const label = rule.id === "cloudDeck" ? "Thick cloud reaching freezing air aloft" : rule.label;
+          let text = label + ": " + pctChance(rule.violation || 0) + "% chance of being a problem.";
           if (strictest && rule.id === strictest) text += " This is the main concern.";
+          if (rule.id === "cloudDeck") text += " This is about clouds high enough to be in below-freezing air, not freezing weather at the ground.";
           li.textContent = text;
           list.appendChild(li);
         }
@@ -914,7 +916,7 @@
         const tmk = document.getElementById("topMeterMike");
         if (tmk) tmk.style.width = Math.round(preds.ai.percent) + "%";
         if (mmn) mmn.textContent = Math.round(preds.ai.percent) + "%";
-        ain.textContent = "For Monday's 3:00 PM launch, Mike's prediction starts as 60% of SpaceX's latest percentage plus 40% of the weather model's chance of at least one good hour in the window. That blend is 63%. It is then replaced by how often Florida Falcon 9 and Falcon Heavy launches actually went when their weather forecast was about the same, which gives 78%. Starship has too few past attempts, so Falcon is the stand-in. That 78% is then capped by the published launch weather rules: pad wind, lightning, thick cloud through freezing temperatures, and upper-level winds. The strictest rule right now is thick cloud through freezing temperatures, with a 35% chance of being violated, so the chance that rule is clear is 65%. The prediction cannot be higher than that, so Mike's prediction is 65%. That ceiling is a choice, not a published formula. SpaceX has not posted a weather chance for Monday, so Sunday's 45% is not shown as SpaceX's number for today. The 65% was calculated Sunday evening using that Sunday 45%. This is a prediction for fun, not an official forecast.";
+        ain.textContent = "For Monday's 3:00 PM launch, Mike's prediction starts as 60% of SpaceX's latest percentage plus 40% of the weather model's chance of at least one good hour in the window. That blend is 63%. It is then replaced by how often Florida Falcon 9 and Falcon Heavy launches actually went when their weather forecast was about the same, which gives 78%. Starship has too few past attempts, so Falcon is the stand-in. That 78% is then capped by the published launch weather rules: pad wind, lightning, thick cloud reaching freezing air aloft, and upper-level winds. The strictest rule right now is thick cloud reaching freezing air aloft, with a 35% chance of being violated, so the chance that rule is clear is 65%. The prediction cannot be higher than that, so Mike's prediction is 65%. That ceiling is a choice, not a published formula. SpaceX has not posted a weather chance for Monday, so Sunday's 45% is not shown as SpaceX's number for today. The 65% was calculated Sunday evening using that Sunday 45%. This is a prediction for fun, not an official forecast.";
       }
       if (preds && preds.display) {
         const d = preds.display;
