@@ -582,8 +582,13 @@
         const blend = sx == null ? weatherPct : mikeBlend(p.p, sx);
         let pct = proxyOf(blend);
         if (pct == null) continue;
-        if (ceiling != null && !Number.isNaN(ceiling)) pct = Math.min(pct, ceiling);
-        future.push({ t: p.t, pct: Math.max(0, pct), kind: Math.abs(p.t - OPEN) < 5 * 60 * 1000 ? "launch" : "forecast" });
+        const isLaunch = Math.abs(p.t - OPEN) < 5 * 60 * 1000;
+        if (isLaunch) {
+          const shown = predsData && predsData.ai && predsData.ai.percent != null ? Number(predsData.ai.percent) : null;
+          if (shown != null && !Number.isNaN(shown)) pct = shown;
+          else if (ceiling != null && !Number.isNaN(ceiling)) pct = Math.min(pct, ceiling);
+        }
+        future.push({ t: p.t, pct: Math.max(0, pct), kind: isLaunch ? "launch" : "forecast" });
       }
       if (past.length) past[past.length - 1].kind = "latest";
       const rows = past.concat(future);
