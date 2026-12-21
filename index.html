@@ -349,6 +349,13 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
     }
+    .scoreboard .scoreval {
+      margin: 0;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      white-space: nowrap;
+    }
     .scoreboard .pts {
       margin: 2px 0 0;
       font-size: 0.78rem;
@@ -432,9 +439,9 @@
       <h2>Scoreboard · season total</h2>
       <p class="winner">StageSep leads</p>
       <div class="scores">
-        <div><p class="who">SpaceX says</p><p class="num sx">83.2</p><p class="pts">points</p></div>
-        <div><p class="who">Mike's prediction</p><p class="num mk">75.2</p><p class="pts">points</p></div>
-        <div class="lead"><p class="who">StageSep</p><p class="num wm">95.7</p><p class="pts">points</p></div>
+        <div><p class="who">SpaceX says</p><p class="scoreval"><span class="num sx">83.2</span> <span class="pts">points</span></p></div>
+        <div><p class="who">Mike's prediction</p><p class="scoreval"><span class="num mk">75.2</span> <span class="pts">points</span></p></div>
+        <div class="lead"><p class="who">StageSep</p><p class="scoreval"><span class="num wm">95.7</span> <span class="pts">points</span></p></div>
       </div>
       <details>
         <summary>See how the winner is scored</summary>
