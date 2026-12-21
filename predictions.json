@@ -160,7 +160,39 @@
       "usesStageSepOutput": false,
       "usesSpaceX": false
     },
-    "specialist": "Rocket launch weather specialist: this no-AI launch-page checker owns Mike's independent prediction."
+    "specialist": "Rocket launch weather specialist: this no-AI launch-page checker owns Mike's independent prediction.",
+    "window": {
+      "mainPercent": 90,
+      "windowPercent": 90,
+      "addsPoints": 0,
+      "targetUtc": "2026-12-21T21:10:00+00:00",
+      "closeUtc": "2026-12-21T22:15:00+00:00",
+      "targetLabel": "3:10 PM CT",
+      "closeLabel": "4:15 PM CT",
+      "mainAtTargetCalc": 90.3,
+      "windowCalc": 90.3,
+      "windowRules": {
+        "padWind": 0.01,
+        "precip": 0.01,
+        "lightning": 0.01,
+        "upperWind": 0.01,
+        "cloudDeck": 0.06
+      },
+      "slots": [
+        "15:00",
+        "16:00"
+      ],
+      "samples15": [
+        "15:00",
+        "15:15",
+        "15:30",
+        "15:45",
+        "16:00",
+        "16:15"
+      ],
+      "method": "Window chance: same rule formulas as Mike's independent prediction, counting each rule as clear if it clears at some time from the liftoff target to window close. Never below the chance at the liftoff target. Independent of StageSep's output and SpaceX's percentage.",
+      "computedAt": "2026-12-21T14:37:40-06:00"
+    }
   },
   "updatedAt": "2026-12-21T14:34:58-06:00",
   "history": [

@@ -386,6 +386,20 @@
       text-align: center;
     }
     .scoreboard details p { margin: 8px 0 0; color: #d5dee6; font-size: 0.92rem; line-height: 1.45; }
+      /* Mike, Dec 21, 2026: three figures under Mike's prediction (at the liftoff target, any time in the window, window adds). */
+    .simple > div { grid-row: span 8; }
+    .subwhen { margin: 4px 0 0; color: #9fcfb3; font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; }
+    .winsub { margin-top: 10px; padding-top: 8px; border-top: 1px solid #1c2833; width: 100%; }
+    .winsub-label { margin: 0; color: #9aa7b2; font-size: 0.66rem; line-height: 1.3; letter-spacing: 0.04em; text-transform: uppercase; }
+    .winsub-num { margin: 3px 0 0; color: #7dcea0; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 1.45rem; line-height: 1; font-variant-numeric: tabular-nums; }
+    .winsub-adds { margin: 4px 0 0; color: #c9d4dc; font-size: 0.7rem; line-height: 1.3; }
+    .subwhen[hidden], .winsub[hidden] { display: none; }
+    @media (max-width: 639px) {
+      .subwhen { font-size: 0.75rem; letter-spacing: 0.03em; }
+      .winsub-label { font-size: 0.75rem; letter-spacing: 0.02em; }
+      .winsub-num { font-size: 1.2rem; }
+      .winsub-adds { font-size: 0.75rem; }
+    }
   </style>
 </head>
 <body>
@@ -423,7 +437,13 @@
         <div>
           <p class="who">Mike's prediction</p>
           <p class="num" id="aiPct">—</p>
+          <p class="subwhen" id="mikeAtLabel" hidden></p>
           <div class="topmeter" aria-hidden="true"><div class="topfill mike" id="topMeterMike"></div></div>
+          <div class="winsub" id="winSub" hidden>
+            <p class="winsub-label" id="winLabel"></p>
+            <p class="winsub-num" id="winPct">—</p>
+            <p class="winsub-adds" id="winAdds"></p>
+          </div>
           <p class="ageline" id="mikeAge"></p>
           <p class="trendline" id="mikeTrend"></p>
         </div>
@@ -1385,6 +1405,25 @@
         if (d.forecastFrom && document.getElementById("forecastFrom")) document.getElementById("forecastFrom").textContent = d.forecastFrom;
         if (d.plain) document.getElementById("plain").textContent = d.plain;
       }
+      // Mike, Dec 21, 2026: three figures under Mike's prediction, read from predictions.json ai.window
+      // (written by the no-AI checker). Window figure is never shown below the figure at the liftoff target.
+      (function () {
+        const atEl = document.getElementById("mikeAtLabel");
+        const box = document.getElementById("winSub");
+        if (!atEl || !box) return;
+        const w = preds && preds.ai && preds.ai.window;
+        const main = preds && preds.ai && preds.ai.percent != null ? Math.round(preds.ai.percent) : null;
+        if (catchMode || !w || main == null || w.windowPercent == null) {
+          atEl.hidden = true; box.hidden = true; return;
+        }
+        const win = Math.max(main, Math.round(w.windowPercent));
+        const adds = win - main;
+        atEl.textContent = "at " + (w.targetLabel || "");
+        document.getElementById("winLabel").innerHTML = "Any time in window<br>" + (w.targetLabel || "").replace(/ [AP]M CT$/, "") + " to " + (w.closeLabel || "");
+        document.getElementById("winPct").textContent = win + "%";
+        document.getElementById("winAdds").textContent = adds > 0 ? ("Window adds " + adds + (adds === 1 ? " point" : " points")) : (adds === 0 ? "Window adds 0 points" : "Window adds 0 points");
+        atEl.hidden = false; box.hidden = false;
+      })();
       const mt = mikeTrend(preds);
       const mikeTrendEl = document.getElementById("mikeTrend");
       setTrend(mikeTrendEl, mt.word, mt.color, partsFromWord(mt.word));
