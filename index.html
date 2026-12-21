@@ -236,6 +236,10 @@
     a { color: #d5e4ee; }
     #status { margin: 8px 0 0; color: #9aa7b2; font-size: 0.8rem; }
     .updatesstate { margin: 10px 0 0; color: #f0c36a; font-size: 0.95rem; }
+    .factors { margin: 14px auto 0; max-width: 38rem; text-align: left; }
+    .factorlist { margin: 6px 0 0; padding-left: 1.15rem; color: #c5d2dc; font-size: 0.95rem; line-height: 1.45; }
+    .factorlist li { margin: 6px 0 0; }
+    .factortrend { margin: 8px 0 0; color: #e8eef2; font-size: 0.95rem; line-height: 1.45; }
     .objective { margin: 16px auto 0; max-width: 38rem; text-align: left; }
     .objlabel { margin: 0; color: #f0b429; font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; }
     .objmain { margin: 6px 0 0; color: #f4f7fa; font-size: 1.05rem; line-height: 1.45; }
@@ -363,6 +367,16 @@
           <p class="ageline" id="weatherAge"></p>
           <p class="trendline" id="trend"></p>
         </div>
+      </div>
+      <div class="factors" id="factorBox">
+        <p class="objlabel">Weather factors Mike's prediction is watching</p>
+        <ul class="factorlist" id="factorList">
+          <li>Pad winds, sustained, about 30 knots: 0% chance of being a problem.</li>
+          <li>Lightning and electrified clouds: 0% chance of being a problem.</li>
+          <li>Thick cloud through freezing temperatures: 47% chance of being a problem. This is the main concern.</li>
+          <li>Upper-level winds: 6% chance of being a problem.</li>
+        </ul>
+        <p class="factortrend" id="factorTrend" hidden></p>
       </div>
       <div class="objective">
         <p class="objlabel">What to watch for</p>
@@ -762,6 +776,113 @@
       return { word, plain, color };
     }
 
+    const factorNames = {
+      padWind: "Pad winds",
+      padGust: "Wind gusts",
+      precip: "Rain",
+      lightning: "Lightning",
+      cloudDeck: "Thick cloud",
+      visibility: "Visibility",
+      upperWind: "Upper-level winds"
+    };
+
+    function pctChance(x) {
+      return Math.round(Number(x) * 100);
+    }
+
+    function hourAgoPoint(today) {
+      if (!today.length) return null;
+      const now = today[today.length - 1];
+      const target = now.t - 60 * 60 * 1000;
+      let earlier = today[0];
+      for (const p of today) {
+        if (p.t <= target) earlier = p;
+      }
+      return { earlier, now };
+    }
+
+    function factorMoves(earlier, now) {
+      const before = (earlier && earlier.crit) || {};
+      const after = (now && now.crit) || {};
+      const worse = [];
+      const better = [];
+      const ids = Object.keys(factorNames);
+      for (const id of ids) {
+        if (before[id] == null || after[id] == null) continue;
+        const delta = (after[id] - before[id]) * 100;
+        if (Math.abs(delta) < 2) continue;
+        const bit = factorNames[id] + " went from " + pctChance(before[id]) + "% to " + pctChance(after[id]) + "%";
+        if (delta > 0) worse.push(bit);
+        else better.push(bit);
+      }
+      return { worse, better };
+    }
+
+    function showFactors(latest, preds) {
+      const list = document.getElementById("factorList");
+      const trendEl = document.getElementById("factorTrend");
+      if (!list) return;
+      const rules = preds && preds.ai && preds.ai.publishedRules && Array.isArray(preds.ai.publishedRules.rules)
+        ? preds.ai.publishedRules.rules
+        : [];
+      const strictest = preds && preds.ai && preds.ai.publishedRules ? preds.ai.publishedRules.strictest : null;
+      if (rules.length) {
+        list.innerHTML = "";
+        for (const rule of rules) {
+          const li = document.createElement("li");
+          let text = rule.label + ": " + pctChance(rule.violation || 0) + "% chance of being a problem.";
+          if (strictest && rule.id === strictest) text += " This is the main concern.";
+          li.textContent = text;
+          list.appendChild(li);
+        }
+      }
+      if (!trendEl) return;
+      const today = points.filter((p) => isToday(p.t));
+      const pair = hourAgoPoint(today);
+      const notes = [];
+      if (pair && pair.earlier !== pair.now) {
+        const weatherDiff = (pair.now.pOpen - pair.earlier.pOpen) * 100;
+        const moves = factorMoves(pair.earlier, pair.now);
+        if (weatherDiff <= -2) {
+          if (moves.worse.length) notes.push("The weather model is trending down over the last hour. What got worse: " + moves.worse.join("; ") + ".");
+          else notes.push("The weather model is trending down over the last hour. The saved factor readings do not show which one moved.");
+        } else if (weatherDiff >= 2) {
+          if (moves.better.length) notes.push("The weather model is trending up over the last hour. What improved: " + moves.better.join("; ") + ".");
+          else notes.push("The weather model is trending up over the last hour. The saved factor readings do not show which one moved.");
+        }
+      }
+      const mikeHist = preds && Array.isArray(preds.history) ? preds.history.filter((p) => isToday(p.t)) : [];
+      if (mikeHist.length >= 2) {
+        const nowM = mikeHist[mikeHist.length - 1];
+        const target = nowM.t - 60 * 60 * 1000;
+        let earlierM = mikeHist[0];
+        for (const p of mikeHist) {
+          if (p.t <= target) earlierM = p;
+        }
+        const a = earlierM.shownPercent != null ? earlierM.shownPercent : earlierM.percent;
+        const b = nowM.shownPercent != null ? nowM.shownPercent : nowM.percent;
+        if (a != null && b != null && earlierM !== nowM) {
+          const diff = b - a;
+          const weatherPair = pair;
+          const moves = weatherPair ? factorMoves(weatherPair.earlier, weatherPair.now) : { worse: [], better: [] };
+          if (diff <= -2) {
+            if (moves.worse.length) notes.push("Mike's prediction is trending down over the last hour, from " + Math.round(a) + "% to " + Math.round(b) + "%. What got worse: " + moves.worse.join("; ") + ".");
+            else notes.push("Mike's prediction is trending down over the last hour, from " + Math.round(a) + "% to " + Math.round(b) + "%. The saved factor readings do not show which one moved.");
+          } else if (diff >= 2) {
+            if (moves.better.length) notes.push("Mike's prediction is trending up over the last hour, from " + Math.round(a) + "% to " + Math.round(b) + "%. What improved: " + moves.better.join("; ") + ".");
+            else notes.push("Mike's prediction is trending up over the last hour, from " + Math.round(a) + "% to " + Math.round(b) + "%. The saved factor readings do not show which one moved.");
+          }
+        }
+      }
+      if (notes.length) {
+        trendEl.hidden = false;
+        trendEl.textContent = notes.join(" ");
+      } else {
+        trendEl.hidden = true;
+        trendEl.textContent = "";
+      }
+    }
+
     function showPreds(preds) {
       const sx = document.getElementById("spacexPct");
       const sxn = document.getElementById("spacexNote");
@@ -878,6 +999,7 @@
         draw();
         showForecast(latest);
         showPreds(preds);
+        showFactors(latest, preds);
         rememberAges(latest, preds);
         document.getElementById("status").textContent = (preds && preds.display && preds.display.status) ? preds.display.status : "Monday forecast from the weather model update at 5:44 PM Central, Sunday.";
       } catch (e) {
