@@ -1,10 +1,8 @@
 {
   "spacex": {
-    "percent": 45,
-    "postedAt": "2026-12-20T17:57:29Z",
-    "postedLabel": "11:57 AM Central",
-    "url": "https://x.com/SpaceX/status/2134709791477952657",
-    "text": "Teams are monitoring weather conditions which are currently 45% favorable for liftoff"
+    "percent": null,
+    "clearedAt": "2026-12-21T05:38:00-06:00",
+    "note": "Sunday's 45% was cleared because SpaceX has not posted a weather chance for Monday, Dec 21."
   },
   "ai": {
     "percent": 65,
@@ -19,9 +17,9 @@
     "stageSepPOpen": 0.716,
     "stageSepPAny": 0.89907,
     "rangeLow": 72,
-    "rangeHigh": 45,
+    "rangeHigh": null,
     "stageSepGeneratedAtMs": 1797807252706,
-    "note": "A prediction for fun, not an official forecast. Monday's weather-model numbers are used. SpaceX's 45% is still the Sunday post. Sunday's scoreboard is unchanged.",
+    "note": "A prediction for fun, not an official forecast. Monday's weather-model numbers are used. SpaceX has not posted a weather chance for Monday, so Sunday's 45% is cleared from the current SpaceX number. The 65% prediction was calculated Sunday evening using that Sunday 45%. Sunday's scoreboard is unchanged.",
     "beforePublishedRules": 78,
     "weatherModelPercent": 72,
     "forAttempt": "Monday, Dec 21, 3:00 PM Central",
@@ -5306,5 +5304,12 @@
       "stageSepPOpen": 0.099,
       "stageSepPAny": 0.11766
     }
-  ]
+  ],
+  "spacexSunday": {
+    "percent": 45,
+    "postedAt": "2026-12-20T17:57:29Z",
+    "postedLabel": "11:57 AM Central",
+    "url": "https://x.com/SpaceX/status/2134709791477952657",
+    "text": "Teams are monitoring weather conditions which are currently 45% favorable for liftoff"
+  }
 }

@@ -720,7 +720,7 @@
       const ain = document.getElementById("aiNote");
       if (!preds || !preds.spacex || preds.spacex.percent == null) {
         sx.textContent = "—";
-        sxn.textContent = "SpaceX has not posted a weather chance that this page has saved.";
+        sxn.textContent = "SpaceX has not posted a weather chance for Monday's launch.";
       } else {
         sx.textContent = Math.round(preds.spacex.percent) + "%";
         const ms = document.getElementById("meterSx");
@@ -744,13 +744,16 @@
         const tmk = document.getElementById("topMeterMike");
         if (tmk) tmk.style.width = Math.round(preds.ai.percent) + "%";
         if (mmn) mmn.textContent = Math.round(preds.ai.percent) + "%";
-        ain.textContent = "For Monday's 3:00 PM launch, Mike's prediction starts as 60% of SpaceX's latest percentage plus 40% of the weather model's chance of at least one good hour in the window. That blend is 63%. It is then replaced by how often Florida Falcon 9 and Falcon Heavy launches actually went when their weather forecast was about the same, which gives 78%. Starship has too few past attempts, so Falcon is the stand-in. That 78% is then capped by the published launch weather rules: pad wind, lightning, thick cloud through freezing temperatures, and upper-level winds. The strictest rule right now is thick cloud through freezing temperatures, with a 35% chance of being violated, so the chance that rule is clear is 65%. The prediction cannot be higher than that, so Mike's prediction is 65%. That ceiling is a choice, not a published formula. SpaceX's 45% is still the Sunday post. This is a prediction for fun, not an official forecast.";
+        ain.textContent = "For Monday's 3:00 PM launch, Mike's prediction starts as 60% of SpaceX's latest percentage plus 40% of the weather model's chance of at least one good hour in the window. That blend is 63%. It is then replaced by how often Florida Falcon 9 and Falcon Heavy launches actually went when their weather forecast was about the same, which gives 78%. Starship has too few past attempts, so Falcon is the stand-in. That 78% is then capped by the published launch weather rules: pad wind, lightning, thick cloud through freezing temperatures, and upper-level winds. The strictest rule right now is thick cloud through freezing temperatures, with a 35% chance of being violated, so the chance that rule is clear is 65%. The prediction cannot be higher than that, so Mike's prediction is 65%. That ceiling is a choice, not a published formula. SpaceX has not posted a weather chance for Monday, so Sunday's 45% is not shown as SpaceX's number for today. The 65% was calculated Sunday evening using that Sunday 45%. This is a prediction for fun, not an official forecast.";
       }
       const rangeEl = document.getElementById("mikeRange");
       const low = preds && preds.ai && preds.ai.rangeLow != null ? Math.round(preds.ai.rangeLow) : null;
       const high = preds && preds.ai && preds.ai.rangeHigh != null ? Math.round(preds.ai.rangeHigh) : null;
-      if (low == null || high == null) {
+      const sxNow = preds && preds.spacex ? preds.spacex.percent : null;
+      if (low == null) {
         rangeEl.textContent = "";
+      } else if (high == null || sxNow == null) {
+        rangeEl.textContent = "Weather model " + low + "%.";
       } else {
         rangeEl.textContent = "Range: weather model " + low + "%, SpaceX " + high + "%.";
       }
