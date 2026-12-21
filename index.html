@@ -184,6 +184,10 @@
     .topfill.mike { background: #7dcea0; }
     .topfill.orig { background: #f0b429; }
     #spacexPct { color: #e8f4ff; }
+    #spacexPct.noreport { font-size: 1.05rem; line-height: 1.2; padding: 0.55rem 0 0.15rem; }
+    @media (max-width: 639px) {
+      #spacexPct.noreport { font-size: 0.82rem; }
+    }
     #aiPct { color: #7dcea0; }
     #pOpen { color: #f0b429; }
     .trendline { margin: 6px 0 0; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: #9aa7b2; display: flex; flex-direction: column; align-items: center; gap: 4px; }
@@ -412,7 +416,7 @@
       <div class="simple">
         <div>
           <p class="who">SpaceX says</p>
-          <p class="num" id="spacexPct">—</p>
+          <p class="num noreport" id="spacexPct">No report yet</p>
           <div class="topmeter" aria-hidden="true"><div class="topfill spacex" id="topMeterSx"></div></div>
           <p class="ageline" id="spacexAge"></p>
         </div>
@@ -1289,11 +1293,13 @@
       const ai = document.getElementById("aiPct");
       const ain = document.getElementById("aiNote");
       if (!preds || !preds.spacex || preds.spacex.percent == null) {
-        sx.textContent = "—";
+        sx.textContent = "No report yet";
+        sx.classList.add("noreport");
         const tsx0 = document.getElementById("topMeterSx");
         if (tsx0) tsx0.style.width = "0%";
         sxn.textContent = (preds && preds.spacex && preds.spacex.note) ? preds.spacex.note : (catchMode ? "SpaceX has not posted a weather chance for the Starship return catch." : "SpaceX has not posted a weather chance for this launch.");
       } else {
+        sx.classList.remove("noreport");
         sx.textContent = Math.round(preds.spacex.percent) + "%";
         const ms = document.getElementById("meterSx");
         const msn = document.getElementById("meterSxN");
