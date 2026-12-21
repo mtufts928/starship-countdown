@@ -697,6 +697,12 @@
       if (color) el.style.color = color;
     }
 
+    function partsFromWord(word) {
+      if (!word) return null;
+      const dir = word === "Trending up" ? "up" : word === "Trending down" ? "down" : "flat";
+      return { earlier: dir, later: dir };
+    }
+
     function weatherSeries() {
       return points.filter((p) => isToday(p.t) && p.pOpen != null).map((p) => ({ t: p.t, v: p.pOpen * 100 }));
     }
@@ -987,7 +993,7 @@
       }
       const mt = mikeTrend(preds);
       const mikeTrendEl = document.getElementById("mikeTrend");
-      setTrend(mikeTrendEl, mt.word, mt.color, twoPart(mikeSeries()));
+      setTrend(mikeTrendEl, mt.word, mt.color, partsFromWord(mt.word));
       if (mt.plain && !(preds && preds.ai && preds.ai.forAttempt)) ain.textContent = mt.plain + " " + ain.textContent;
     }
 
@@ -1039,7 +1045,7 @@
         if (mon) mon.textContent = pct + "%";
         const t = trendWords();
         const trend = document.getElementById("trend");
-        setTrend(trend, t.word, t.color, twoPart(weatherSeries()));
+        setTrend(trend, t.word, t.color, partsFromWord(t.word));
         if (preds && preds.ai && preds.ai.weatherModelPercent != null && preds.ai.forAttempt) {
           document.getElementById("plain").textContent = "For Monday's 3:00 PM window, StageSep's chance at window open is " + Math.round(preds.ai.weatherModelPercent) + "%.";
         } else {
