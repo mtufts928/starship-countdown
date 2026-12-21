@@ -7,19 +7,19 @@
   "ai": {
     "percent": 53,
     "method": "Falcon history proxy, then capped by the published launch weather rules",
-    "rawBlend": 65,
+    "rawBlend": 84,
     "proxy": {
       "source": "513 Florida Falcon 9 and Falcon Heavy launch windows, 2020-2026",
       "rule": "Share that launched among windows whose pre-launch favorable forecast was within 10 points of the blend",
       "sampleNearBlend": 45,
       "launchedNearBlend": 23
     },
-    "stageSepPOpen": 0.5,
-    "stageSepPAny": 0.64526,
+    "stageSepPOpen": 0.497,
+    "stageSepPAny": 0.84495,
     "rangeLow": 50,
     "rangeHigh": null,
-    "stageSepGeneratedAtMs": 1797865453124,
-    "note": "A prediction for fun, not an official forecast. SpaceX has not posted a weather chance for Monday, so the blend starts from the weather model's chance of at least one good hour in the window, 65%.",
+    "stageSepGeneratedAtMs": 1797869652243,
+    "note": "A prediction for fun, not an official forecast. SpaceX has not posted a weather chance for Monday, so the blend starts from the weather model's chance of at least one good hour in the window, 84%.",
     "beforePublishedRules": 80,
     "weatherModelPercent": 50,
     "forAttempt": "Monday, Dec 21, 3:00 PM Central",
@@ -56,16 +56,29 @@
       ]
     },
     "learning": {
-      "nearby": 114,
-      "launched": 91,
-      "weatherScrub": 9,
-      "technicalOrOther": 2,
-      "unknownNoLaunch": 12,
+      "nearby": 235,
+      "launched": 189,
+      "weatherScrub": 7,
+      "technicalOrOtherExcluded": 10,
+      "unknownNoLaunchExcluded": 29,
       "pageProxy": 80,
-      "weatherOnlyLaunchRate": 91
-    }
+      "weatherOnlyLaunchRate": 96,
+      "weightedWeatherLaunchRate": 92,
+      "groups": {
+        "least_clear_launched": 172,
+        "excluded_unknown_reason": 29,
+        "excluded_technical": 10,
+        "second_persistent_concern_weather_scrub": 1,
+        "most_questionable": 21,
+        "concern_but_launched": 2
+      },
+      "weights": "Least important, clear weather and launched: 1. Second, concern that stayed and was scrubbed for weather: 2. Most important, questionable until close: 3. Technical scrubs: 0, never used."
+    },
+    "learnedStandIn": 92,
+    "correctionPoints": 0,
+    "standInAfterCorrection": 92
   },
-  "updatedAt": "2026-12-21T09:11:57-06:00",
+  "updatedAt": "2026-12-21T10:15:12-06:00",
   "history": [
     {
       "t": 1797278428626,
@@ -5321,6 +5334,15 @@
       "stageSepPOpen": 0.5,
       "stageSepPAny": 0.64526,
       "shownPercent": 53
+    },
+    {
+      "t": 1797869712778,
+      "percent": 84,
+      "proxyPercent": 80,
+      "shownPercent": 53,
+      "spacex": null,
+      "stageSepPOpen": 0.497,
+      "stageSepPAny": 0.84495
     }
   ],
   "spacexSunday": {
@@ -5331,12 +5353,12 @@
     "text": "Teams are monitoring weather conditions which are currently 45% favorable for liftoff"
   },
   "display": {
-    "mikeExplain": "For Monday's 3:00 PM launch, SpaceX has not posted a weather chance for Monday, so the blend starts from the weather model's chance of at least one good hour in the window, 65%. That is then replaced by how often Florida Falcon 9 and Falcon Heavy launches actually went when their weather forecast was about the same, which gives 80%. Starship has too few past attempts, so Falcon is the stand-in. That 80% is then capped by the published launch weather rules: pad wind, lightning, thick cloud through freezing temperatures, and upper-level winds. The strictest rule right now is thick cloud through freezing temperatures, with a 47% chance of being violated, so the chance that rule is clear is 53%. The prediction cannot be higher than that, so Mike's prediction is 53%. That ceiling is a choice, not a published formula. SpaceX has not posted a weather chance for Monday, so Sunday's 45% is not used. Past Falcon windows are also kept as learning points, including launches where weather was a concern and launches where weather was not an issue. Technical scrubs are kept separate. Among nearby past forecasts, leaving technical scrubs and unknown no-launches out, 91% launched. This is a prediction for fun, not an official forecast.",
-    "forecastText": "Monday's launch window is 3:00 to 4:15 PM Central. At the launch site, at 3:00 PM the forecast is mostly sunny, about 69 degrees, with wind from the east 5 mph, and at 4:00 PM it is sunny, about 68 degrees, with wind from the east 5 mph.",
-    "forecastOdds": "The weather model's chance of good weather is 50% when the window opens, and 65% for at least one good hour before 4:15 PM. For watching, it gives a 100% chance of a good view.",
+    "mikeExplain": "For Monday's 3:00 PM launch, SpaceX has not posted a weather chance for Monday, so the blend starts from the weather model's chance of at least one good hour in the window, 84%. That is then compared with how often Florida Falcon 9 and Falcon Heavy launches actually went when their weather forecast was about the same. Counting technical scrubs and unknown no-launches as misses gives 80%. Leaving those out and weighting the three weather groups, the learned weather rate is 92%. No later correction is applied yet. Starship has too few past attempts, so Falcon is the stand-in. That 92% is then capped by the published launch weather rules: pad wind, lightning, thick cloud through freezing temperatures, and upper-level winds. The strictest rule right now is thick cloud through freezing temperatures, with a 47% chance of being violated, so the chance that rule is clear is 53%. The prediction cannot be higher than that, so Mike's prediction is 53%. That ceiling is a choice, not a published formula. SpaceX has not posted a weather chance for Monday, so Sunday's 45% is not used. Past Falcon windows are also kept as learning points, including launches where weather was a concern and launches where weather was not an issue. Technical scrubs are never used as weather learning points. Among nearby past forecasts, leaving technical scrubs and unknown no-launches out, 96% launched. This is a prediction for fun, not an official forecast.",
+    "forecastText": "Monday's launch window is 3:00 to 4:15 PM Central. At the launch site, at 3:00 PM the forecast is mostly sunny, about 69 degrees, with wind from the east at 5 mph, and at 4:00 PM it is sunny, about 68 degrees, with wind from the east at 5 mph.",
+    "forecastOdds": "The weather model's chance of good weather is 50% when the window opens, and 84% for at least one good hour before 4:15 PM. For watching, it gives a 100% chance of a good view.",
     "forecastRules": "Chance each weather rule is a problem during the window: pad winds 0%, wind gusts 0%, rain 1%, lightning 0%, thick cloud 47%, visibility 0%, upper-level winds 6%. Thick cloud is the main concern. The weather model calls its confidence moderate.",
-    "forecastFrom": "Forecast from the weather model update at 9:04 AM Central, Monday.",
-    "status": "Monday forecast from the weather model update at 9:04 AM Central, Monday.",
+    "forecastFrom": "Forecast from the weather model update at 10:14 AM Central, Monday.",
+    "status": "Monday forecast from the weather model update at 10:14 AM Central, Monday.",
     "plain": "For Monday's 3:00 PM window, the weather model's chance at window open is 50%."
   }
 }
