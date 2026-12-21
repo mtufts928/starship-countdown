@@ -335,7 +335,6 @@
       <p class="label">Time until launch</p>
       <div id="countdown"><span class="cdgrp"><span class="cddig" id="cdH">--</span><span class="cdunit">Hours</span></span><span class="cdsep">:</span><span class="cdgrp"><span class="cddig" id="cdM">--</span><span class="cdunit">Minutes</span></span><span class="cdsep">:</span><span class="cdgrp"><span class="cddig" id="cdS">--</span><span class="cdunit">Seconds</span></span></div>
       <p id="caption">Counting down to 3:00 PM Central</p>
-      <p id="scrubReason" class="scrubreason" hidden>Scrubbed for a ground support equipment issue, not weather.</p>
       <p class="when">Next attempt: Monday, Dec 21, 3:00 PM Central.</p>
       <p id="updatesState" class="updatesstate" hidden></p>
 
@@ -436,12 +435,8 @@
         showClock(hms(NEXT_OPEN - now));
         caption.hidden = false;
         caption.textContent = "Counting down to 3:00 PM Central";
-        const scrub = document.getElementById("scrubReason");
-        if (scrub) scrub.hidden = false;
         return;
       }
-      const scrubOn = document.getElementById("scrubReason");
-      if (scrubOn) scrubOn.hidden = false;
       caption.hidden = false;
       showClock(hms(NEXT_OPEN - now));
       caption.textContent = "Counting down to 3:00 PM Central";
@@ -799,8 +794,6 @@
             showClock(hms(NEXT_OPEN - Date.now()));
             const cap = document.getElementById("caption");
             if (cap) { cap.hidden = false; cap.textContent = "Counting down to 3:00 PM Central"; }
-            const scrub = document.getElementById("scrubReason");
-            if (scrub) scrub.hidden = false;
           } else {
             stateEl.hidden = true;
             stateEl.textContent = "";
