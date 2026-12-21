@@ -391,6 +391,11 @@
         </ul>
         <p class="factortrend" id="factorTrend" hidden></p>
       </div>
+      <div class="objective" id="compareBox" hidden>
+        <p class="objlabel">StageSep vs. Mike's prediction</p>
+        <p class="factortrend">StageSep checks each hour against its launch weather rules, and its "thick cloud / ceiling" rule counts low and mid cloud. Mike's prediction uses the same kinds of forecasts, fetched directly, plus balloon and pilot reports, and its thick-cloud rule looks only at cloud that can reach freezing air aloft. Neither uses the other's number.</p>
+        <p class="factortrend" id="compareNow"></p>
+      </div>
       <div class="objective">
         <p class="objlabel">Mission objectives</p>
         <p class="objnote">These are the goals of the flight itself, not the weather.</p>
@@ -832,6 +837,43 @@
       return { worse, better };
     }
 
+    function showCompare(preds) {
+      // Mike, Dec 21, 2026 1:06 PM CT: short comparison of StageSep and Mike's prediction,
+      // rewritten from the latest saved numbers on every refresh.
+      const box = document.getElementById("compareBox");
+      const out = document.getElementById("compareNow");
+      if (!box || !out) return;
+      const hist = preds && Array.isArray(preds.history) ? preds.history.filter((p) => isToday(p.t) && p.shownPercent != null) : [];
+      const cur = hist.length ? hist[hist.length - 1] : null;
+      const ss = cur && cur.stageSepCriteria ? cur.stageSepCriteria : null;
+      const mk = cur && cur.criteria ? cur.criteria : null;
+      if (!cur || !ss || !mk || cur.stageSepPOpen == null) { box.hidden = true; return; }
+      const ssPct = Math.round(cur.stageSepPOpen * 100);
+      const mkPct = Math.round(cur.shownPercent);
+      const names = {
+        cloudDeck: ["thick cloud", "thick cloud reaching freezing air aloft"],
+        upperWind: ["upper-level winds", "upper-level winds"],
+        lightning: ["lightning and electrified clouds", "lightning and electrified clouds"],
+        padWind: ["pad winds", "pad winds"],
+        precip: ["rain", "rain at the pad"]
+      };
+      let best = null;
+      for (const id of Object.keys(names)) {
+        if (ss[id] == null || mk[id] == null) continue;
+        const a = Math.round(ss[id] * 100), b = Math.round(mk[id] * 100);
+        const gap = Math.abs(a - b);
+        if (!best || gap > best.gap) best = { id, a, b, gap };
+      }
+      let text = "Right now StageSep is " + ssPct + "% and Mike's prediction is " + mkPct + "%.";
+      if (best && best.gap >= 3) {
+        text += " They differ most on " + names[best.id][0] + ": StageSep puts its chance of being a problem at " + best.a + "%, and Mike's prediction puts it at " + best.b + "%" + (best.id === "cloudDeck" ? " for thick cloud reaching freezing air aloft" : "") + ".";
+      } else if (best) {
+        text += best.gap === 0 ? " Their chances that each weather rule is a problem are the same." : " Their chances that each weather rule is a problem are close, within " + best.gap + (best.gap === 1 ? " point." : " points.");
+      }
+      out.textContent = text;
+      box.hidden = false;
+    }
+
     function showFactors(latest, preds) {
       const list = document.getElementById("factorList");
       const trendEl = document.getElementById("factorTrend");
@@ -1107,6 +1149,7 @@
         showForecast(latest);
         showPreds(preds);
         showFactors(latest, preds);
+        showCompare(preds);
         rememberAges(latest, preds);
         document.getElementById("status").textContent = (preds && preds.display && preds.display.status) ? preds.display.status : "StageSep update at 5:44 PM Central, Sunday.";
       } catch (e) {
