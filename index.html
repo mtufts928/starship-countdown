@@ -923,7 +923,9 @@
         }
         const a = Math.round(prev.shownPercent);
         const b = Math.round(cur.shownPercent);
-        const obsPts = cur.observationPoints != null ? Math.round(cur.observationPoints) : 0;
+        const obsNow = cur.observationPoints != null ? Math.round(cur.observationPoints) : 0;
+        const obsPrev = prev.observationPoints != null ? Math.round(prev.observationPoints) : 0;
+        const obsPts = obsNow - obsPrev;
         const beforeObs = cur.predictionBeforeObservations != null ? Math.round(cur.predictionBeforeObservations) : b;
         let mike = "";
         if (b > a) mike = "Mike's prediction rose from " + a + "% to " + b + "%.";
@@ -938,9 +940,10 @@
           else mike += " That is despite the " + (m.fell ? "drop" : "rise") + " in the " + shortName[m.id] + " chance.";
         }
         if (obsPts !== 0) {
-          mike += " The observations " + (obsPts > 0 ? "added " : "took off ") + Math.abs(obsPts) + (Math.abs(obsPts) === 1 ? " point" : " points") + ", from " + beforeObs + "% to " + b + "%.";
+          if (obsPrev === 0) mike += " The observations " + (obsPts > 0 ? "added " : "took off ") + Math.abs(obsPts) + (Math.abs(obsPts) === 1 ? " point" : " points") + ", from " + beforeObs + "% to " + b + "%.";
+          else mike += " The observations moved it " + (obsPts > 0 ? "up " : "down ") + Math.abs(obsPts) + (Math.abs(obsPts) === 1 ? " point" : " points") + " since that update.";
         }
-        if (b !== a || obsPts !== 0 || moved.length) notes.push(mike);
+        notes.push(mike);
       }
       if (notes.length) {
         trendEl.hidden = false;
