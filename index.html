@@ -127,6 +127,20 @@
       white-space: nowrap;
     }
     .successline { margin: 8px 0 0; color: #7dcea0; font-size: 1.05rem; font-weight: 600; }
+    .successword {
+      margin: 8px 0 0;
+      color: #7dcea0;
+      font-size: clamp(2.2rem, 10vw, 4.2rem);
+      font-weight: 600;
+      line-height: 1.1;
+      text-align: center;
+    }
+    .catchclock .clock.successword {
+      margin: 8px 0 0;
+      font-size: clamp(1.35rem, 6.5vw, 2rem);
+      letter-spacing: 0;
+      font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
     #caption { margin: 8px 0 0; color: #d5dee6; font-size: 1.05rem; }
     .when { margin: 6px 0 0; color: #9aa7b2; font-size: 0.95rem; line-height: 1.45; }
     .predtitle {
@@ -410,6 +424,7 @@
       <p class="kicker">Starbase · Flight 16</p>
       <h1>Starship</h1>
       <p class="label" id="launchLabel">Time until launch</p>
+      <p class="successword" id="launchSuccessWord" hidden>Successful</p>
       <div id="countdown"><span class="cdgrp"><span class="cddig" id="cdH">--</span><span class="cdunit">Hours</span></span><span class="cdsep">:</span><span class="cdgrp"><span class="cddig" id="cdM">--</span><span class="cdunit">Minutes</span></span><span class="cdsep">:</span><span class="cdgrp"><span class="cddig" id="cdS">--</span><span class="cdunit">Seconds</span></span></div>
       <p class="successline" id="launchSuccess" hidden>Launch successful</p>
       <p id="caption">Counting down to the liftoff target, Monday, Dec 21, 3:10 PM Central</p>
@@ -595,7 +610,6 @@
       return weekday + ", " + month + " " + day + ", " + time + " Central";
     }
     function tickCatch() {
-      showFlightOutcome();
       const box = document.getElementById("catchClock");
       if (!box) return;
       const now = Date.now();
@@ -652,14 +666,30 @@
       }
     }
 
+      showFlightOutcome();
+
     function showFlightOutcome() {
       const outcome = predsData && predsData.flightOutcome;
       const liftoff = predsData && predsData.catchTarget && predsData.catchTarget.liftoffUtc;
       const sameFlight = Boolean(outcome && liftoff && outcome.liftoffUtc === liftoff);
+      const launchOk = Boolean(sameFlight && outcome.launchSuccessful);
+      const boosterOk = Boolean(sameFlight && outcome.boosterCatchSuccessful);
       const launchLine = document.getElementById("launchSuccess");
       const boosterLine = document.getElementById("boosterSuccess");
-      if (launchLine) launchLine.hidden = !(sameFlight && outcome.launchSuccessful);
-      if (boosterLine) boosterLine.hidden = !(sameFlight && outcome.boosterCatchSuccessful);
+      const launchWord = document.getElementById("launchSuccessWord");
+      const countdown = document.getElementById("countdown");
+      const boosterTime = document.getElementById("boosterTime");
+      // Finished clocks are replaced by the word Successful. The lines underneath would repeat it.
+      if (launchLine) launchLine.hidden = true;
+      if (boosterLine) boosterLine.hidden = true;
+      if (launchWord) launchWord.hidden = !launchOk;
+      if (countdown) countdown.hidden = launchOk;
+      if (boosterTime && boosterOk) {
+        boosterTime.textContent = "Successful";
+        boosterTime.classList.add("successword");
+      } else if (boosterTime) {
+        boosterTime.classList.remove("successword");
+      }
     }
 
     function tick() {
