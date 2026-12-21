@@ -419,7 +419,7 @@
           <p class="when" id="boosterWhen"></p>
         </div>
         <div class="catchclock" id="shipClock">
-          <p class="label" id="shipLabel">Starship return catch</p>
+          <p class="label" id="shipLabel">Starship catch</p>
           <p class="clock" id="shipTime">--:--:--</p>
           <p class="catchdur" id="shipDur"></p>
           <p class="when" id="shipWhen"></p>
@@ -427,7 +427,7 @@
       </div>
       <p class="catchbasis" id="catchBasis"></p>
       <p class="updatesstate" id="catchPredNote" hidden></p>
-      <p class="predtitle" id="predTitle">Weather prediction for the Starship return catch</p>
+      <p class="predtitle" id="predTitle">Weather prediction for the Starship catch</p>
       <div class="simple">
         <div>
           <p class="who">SpaceX says</p>
@@ -637,12 +637,12 @@
       }
       if (now < shipAt) {
         sBox.classList.remove("passed");
-        sLabel.textContent = "Starship return catch" + heldWord;
+        sLabel.textContent = "Starship catch" + heldWord;
         sTime.textContent = hms(shipAt - now);
         sWhen.textContent = "Planned ship catch " + ctWhen(shipAt) + ", about 22 and a half hours after liftoff, after the booster is back.";
       } else {
         sBox.classList.add("passed");
-        sLabel.textContent = "Starship return catch";
+        sLabel.textContent = "Starship catch";
         sTime.textContent = "00:00:00";
         sWhen.textContent = "The planned ship catch time, " + ctWhen(shipAt) + ", has passed.";
       }
@@ -1340,21 +1340,25 @@
       }
     }
 
+    function dropReturnWord(text) {
+      return typeof text === "string" ? text.replace(/Starship return catch/g, "Starship catch") : text;
+    }
+
     function showPreds(preds) {
       const catchMode = isCatchMode(preds);
       const banner = document.getElementById("catchPredNote");
       if (banner) {
         if (catchMode) {
-          const lbl = (preds && preds.catchTarget && preds.catchTarget.label) ? preds.catchTarget.label : "Starship return catch";
+          const lbl = (preds && preds.catchTarget && preds.catchTarget.label) ? preds.catchTarget.label : "Starship catch";
           banner.hidden = false;
-          banner.textContent = "Starship return catch weather (" + lbl + ") · Best guess using launch weather rules (SpaceX does not publish catch weather limits)";
+          banner.textContent = "Starship catch weather (" + lbl + ") · Best guess using launch weather rules (SpaceX does not publish catch weather limits)";
         } else {
           banner.hidden = true;
           banner.textContent = "";
         }
       }
       const pt = document.getElementById("predTitle");
-      if (pt) pt.textContent = catchMode ? "Weather prediction for the Starship return catch" : "Weather prediction for liftoff";
+      if (pt) pt.textContent = catchMode ? "Weather prediction for the Starship catch" : "Weather prediction for liftoff";
       const fh = document.getElementById("factorHeading");
       if (fh) fh.textContent = catchMode ? "Weather factors Mike's prediction is watching for the ship catch (best guess using launch rules)" : "Weather factors Mike's prediction is watching";
       const ch = document.getElementById("chartHeading");
@@ -1373,7 +1377,7 @@
         sx.classList.add("noreport");
         const tsx0 = document.getElementById("topMeterSx");
         if (tsx0) { tsx0.style.width = "0%"; if (tsx0.parentElement) tsx0.parentElement.style.visibility = "hidden"; }
-        sxn.textContent = (preds && preds.spacex && preds.spacex.note) ? preds.spacex.note : (catchMode ? "SpaceX has not posted a weather chance for the Starship return catch." : "SpaceX has not posted a weather chance for this launch.");
+        sxn.textContent = (preds && preds.spacex && preds.spacex.note) ? dropReturnWord(preds.spacex.note) : (catchMode ? "SpaceX has not posted a weather chance for the Starship catch." : "SpaceX has not posted a weather chance for this launch.");
       } else {
         sx.classList.remove("noreport");
         { const m0 = document.getElementById("topMeterSx"); if (m0 && m0.parentElement) m0.parentElement.style.visibility = ""; }
@@ -1401,12 +1405,12 @@
       }
       if (preds && preds.display) {
         const d = preds.display;
-        if (d.mikeExplain) ain.textContent = d.mikeExplain;
-        if (d.forecastText) document.getElementById("forecastText").textContent = d.forecastText;
-        if (d.forecastOdds && document.getElementById("forecastOdds")) document.getElementById("forecastOdds").textContent = d.forecastOdds;
+        if (d.mikeExplain) ain.textContent = dropReturnWord(d.mikeExplain);
+        if (d.forecastText) document.getElementById("forecastText").textContent = dropReturnWord(d.forecastText);
+        if (d.forecastOdds && document.getElementById("forecastOdds")) document.getElementById("forecastOdds").textContent = dropReturnWord(d.forecastOdds);
         if (d.forecastRules && document.getElementById("forecastRules")) document.getElementById("forecastRules").textContent = d.forecastRules;
         if (d.forecastFrom && document.getElementById("forecastFrom")) document.getElementById("forecastFrom").textContent = d.forecastFrom;
-        if (d.plain) document.getElementById("plain").textContent = d.plain;
+        if (d.plain) document.getElementById("plain").textContent = dropReturnWord(d.plain);
       }
       // Mike, Dec 21, 2026: three figures under Mike's prediction, read from predictions.json ai.window
       // (written by the no-AI checker). Window figure is never shown below the figure at the liftoff target.
