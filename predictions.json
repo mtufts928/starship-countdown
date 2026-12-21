@@ -5,8 +5,8 @@
     "note": "Sunday's 45% was cleared because SpaceX has not posted a weather chance for Monday, Dec 21."
   },
   "ai": {
-    "percent": 94,
-    "method": "Falcon history proxy, then capped by the published launch weather rules",
+    "percent": 91,
+    "method": "Independent: launch weather rules computed from StageSep's underlying sources fetched directly, plus observations. Does not use StageSep's output or SpaceX's percentage.",
     "rawBlend": 96,
     "proxy": {
       "source": "513 Florida Falcon 9 and Falcon Heavy launch windows, 2020-2026",
@@ -18,38 +18,43 @@
     "stageSepPAny": 0.95655,
     "rangeLow": 92,
     "rangeHigh": null,
-    "stageSepGeneratedAtMs": 1797874452805,
+    "stageSepGeneratedAtMs": 1797875052426,
     "note": "A prediction for fun, not an official forecast. SpaceX has not posted a weather chance for Monday, so the blend starts from the weather model's chance of at least one good hour in the window, 96%.",
     "beforePublishedRules": 86,
     "weatherModelPercent": 92,
     "forAttempt": "Monday, Dec 21, 3:00 PM Central",
     "publishedRules": {
-      "choice": "The prediction cannot be higher than the chance the strictest published rule is clear. That ceiling is my choice, not a published formula.",
+      "choice": "Mike's prediction multiplies the chance each launch weather rule is clear. The rule chances are computed from weather data with fixed formulas; the formulas' thresholds and small minimums are choices, not a calibrated method.",
       "rules": [
-        {
-          "id": "padWind",
-          "label": "Pad winds, sustained, about 30 knots",
-          "violation": 0
-        },
-        {
-          "id": "lightning",
-          "label": "Lightning and electrified clouds",
-          "violation": 0.002
-        },
         {
           "id": "cloudDeck",
           "label": "Thick cloud reaching freezing air aloft",
-          "violation": 0.019
+          "violation": 0.048
         },
         {
           "id": "upperWind",
           "label": "Upper-level winds",
-          "violation": 0.061
+          "violation": 0.01
+        },
+        {
+          "id": "lightning",
+          "label": "Lightning and electrified clouds",
+          "violation": 0.01
+        },
+        {
+          "id": "padWind",
+          "label": "Pad winds, sustained, about 30 knots",
+          "violation": 0.01
+        },
+        {
+          "id": "precip",
+          "label": "Rain at the pad",
+          "violation": 0.01
         }
       ],
       "strictest": "upperWind",
       "strictestViolation": 0.061,
-      "ceiling": 94,
+      "ceiling": 95,
       "sources": [
         "https://www.law.cornell.edu/cfr/text/14/appendix-G_to_part_417",
         "https://en.wikipedia.org/wiki/Launch_commit_criteria"
@@ -77,191 +82,87 @@
     "correctionPoints": 0,
     "standInAfterCorrection": 99,
     "observations": {
-      "checkedAt": "2026-12-21T11:34:18-06:00",
+      "independent": true,
       "points": 0,
-      "choice": true,
-      "airports": [
-        {
-          "id": "KPIL",
-          "name": "Port Isabel",
-          "raw": "METAR KPIL 211653Z AUTO 00000KT 10SM CLR 21/16 A3000 RMK AO2 SLP158 T02060156",
-          "at": "2026-12-21T10:53-06:00",
-          "atLabel": "10:53 AM CT",
-          "visibilityMiles": 10.0,
-          "windKt": 0,
-          "sky": "CLR",
-          "mist": ""
-        },
-        {
-          "id": "KBRO",
-          "name": "Brownsville",
-          "raw": "METAR KBRO 211653Z 00000KT 10SM CLR 22/16 A3000 RMK AO2 SLP157 T02170161 $",
-          "at": "2026-12-21T10:53-06:00",
-          "atLabel": "10:53 AM CT",
-          "visibilityMiles": 10.0,
-          "windKt": 0,
-          "sky": "CLR",
-          "mist": ""
-        },
-        {
-          "id": "KHRL",
-          "name": "Harlingen",
-          "raw": "METAR KHRL 211652Z 00000KT 10SM CLR 20/15 A3000 RMK AO2 SLP157 T02000150",
-          "at": "2026-12-21T10:52-06:00",
-          "atLabel": "10:52 AM CT",
-          "visibilityMiles": 10.0,
-          "windKt": 0,
-          "sky": "CLR",
-          "mist": ""
-        },
-        {
-          "id": "KMFE",
-          "name": "McAllen",
-          "raw": "METAR KMFE 211653Z 25004KT 10SM CLR 19/14 A3002 RMK AO2 SLP163 T01940144",
-          "at": "2026-12-21T10:53-06:00",
-          "atLabel": "10:53 AM CT",
-          "visibilityMiles": 10.0,
-          "windKt": 4,
-          "sky": "CLR",
-          "mist": ""
-        },
-        {
-          "id": "KCRP",
-          "name": "Corpus Christi",
-          "raw": "SPECI KCRP 211723Z 19006KT 10SM SCT008 BKN012 OVC020 17/17 A2999 RMK AO2 T01720167",
-          "at": "2026-12-21T11:23-06:00",
-          "atLabel": "11:23 AM CT",
-          "visibilityMiles": 10.0,
-          "windKt": 6,
-          "sky": "SCT008 BKN012 OVC020",
-          "mist": ""
-        },
-        {
-          "id": "KRKP",
-          "name": "Rockport",
-          "raw": "SPECI KRKP 211731Z AUTO 00000KT 8SM SCT010 OVC014 21/18 A2998 RMK AO2 T02060183 $",
-          "at": "2026-12-21T11:31-06:00",
-          "atLabel": "11:31 AM CT",
-          "visibilityMiles": 8.0,
-          "windKt": 0,
-          "sky": "SCT010 OVC014",
-          "mist": ""
-        }
-      ],
-      "coastal": [
-        {
-          "id": "BZST2",
-          "name": "Brazos Santiago",
-          "at": "2026-12-21T10:48-06:00",
-          "atLabel": "10:48 AM CT",
-          "windKt": 0,
-          "gustKt": 5,
-          "windDir": null
-        },
-        {
-          "id": "PTIT2",
-          "name": "Port Isabel",
-          "at": "2026-12-21T10:54-06:00",
-          "atLabel": "10:54 AM CT",
-          "windKt": 3,
-          "gustKt": 5,
-          "windDir": "340"
-        }
+      "notes": [
+        "balloon moist layer in freezing air about 2,362 ft thick",
+        "pilot reported cloud tops at 1,500 ft, far below the freezing level aloft"
+      ]
+    },
+    "ceilingBeforeObservations": 94,
+    "predictionBeforeObservations": 91,
+    "independent": true,
+    "independentDetail": {
+      "percent": 91,
+      "rules": {
+        "padWind": 0.01,
+        "precip": 0.01,
+        "lightning": 0.01,
+        "upperWind": 0.01,
+        "cloudDeck": 0.048
+      },
+      "cloudForecastPart": 0.048,
+      "cloudParts": {
+        "HRRR": 0.0,
+        "ECMWF/GFS/ICON": 0.0,
+        "ECMWF ENS": 0,
+        "GEFS total cloud (half weight)": 0.0161
+      },
+      "stabilityAdd": 0.038,
+      "previousRunSwing": 38,
+      "observationAdjust": 0.0,
+      "observationNotes": [
+        "balloon moist layer in freezing air about 2,362 ft thick",
+        "pilot reported cloud tops at 1,500 ft, far below the freezing level aloft"
       ],
       "balloon": {
         "stamp": "26122112",
         "atLabel": "6:00 AM CT",
         "freezingFt": 12060,
-        "moistLayersAloft": [
-          [
-            12603,
-            12977
-          ],
-          [
-            17205,
-            17974
-          ],
-          [
-            19415,
-            19567
-          ]
-        ],
-        "thickestMoistLayerFt": 769,
-        "peakUpperWindMph": 109,
-        "peakUpperWindFt": 32467
+        "thick2": 374,
+        "thick4": 2362
       },
       "pilotReports": [
         {
-          "raw": "CRP UA /OV KCRP126095/TM 1534/FL350/TP B38M/SK 320 TOP/RM ZHU",
-          "atLabel": "9:34 AM CT",
-          "t": "2026-12-21T09:34-06:00",
-          "baseFt": null,
-          "topFt": null,
-          "lat": 26.7497,
-          "lon": -96.1466
-        },
-        {
           "raw": "000 UBTX90 KWBC 211530 TX 211530 CRP UA /OV MFE320005/TM 1522/FLDURD/TP CL35/SK BASES 011 OVC TOPS 015 OVC",
           "atLabel": "9:22 AM CT",
-          "t": "2026-12-21T09:22-06:00",
-          "baseFt": 1100,
-          "topFt": 1500,
-          "lat": 26.2452,
-          "lon": -98.2886
-        },
-        {
-          "raw": "CRP UA /OV CRP150050/TM 1418/FL290/TP G150/SK TOP 290/RM ZHU",
-          "atLabel": "8:18 AM CT",
-          "t": "2026-12-21T08:18-06:00",
-          "baseFt": null,
-          "topFt": null,
-          "lat": 27.1268,
-          "lon": -97.11
-        },
-        {
-          "raw": "CRP UA /OV KCRP130080/TM 1353/FL300/TP BCS3/SK TOP 270/RM ZHU",
-          "atLabel": "7:53 AM CT",
-          "t": "2026-12-21T07:53-06:00",
-          "baseFt": null,
-          "topFt": null,
-          "lat": 26.8435,
-          "lon": -96.4294
+          "topFt": 1500
         }
       ],
-      "aloftPoints": 3,
-      "aloftNotes": [
-        "a pilot report near McAllen at 9:22 AM CT gave cloud tops at 1,500 ft, far below the freezing level aloft of about 12,060 ft",
-        "the 6:00 AM CT Brownsville balloon put the freezing level aloft near 12,060 ft and found only thin moist pockets there (thickest about 769 ft), so it did not move the number"
-      ],
-      "surfaceNotes": [
-        "surface wind near the launch site was at most about 3 knots",
-        "visibility near the launch site was 10 miles"
-      ],
-      "skyNotes": [
-        "Port Isabel CLR at 10:53 AM CT",
-        "Brownsville CLR at 10:53 AM CT",
-        "Harlingen CLR at 10:52 AM CT",
-        "McAllen CLR at 10:53 AM CT",
-        "Corpus Christi SCT008 BKN012 OVC020 at 11:23 AM CT",
-        "Rockport SCT010 OVC014 at 11:31 AM CT"
-      ],
-      "padWindPoints": 0,
-      "visibilityPoints": 0,
-      "clearChanceByRule": {
-        "padWind": 100,
-        "lightning": 100,
-        "cloudDeck": 100,
-        "upperWind": 94
+      "jetMph": 87,
+      "hrrr": {
+        "runUTC": "2026-12-21T16:00:00+00:00",
+        "open": {
+          "cape": 7.5,
+          "low": 13.5,
+          "mid": 0.0,
+          "high": 0.0
+        },
+        "plus1": {
+          "cape": 0.0,
+          "low": 14.5,
+          "mid": 0.0,
+          "high": 0.0
+        }
       },
-      "ceilingBefore": 94,
-      "ceilingAfter": 94,
-      "predictionBefore": 94,
-      "predictionAfter": 94
+      "sources": {
+        "nwsGrid": "2026-12-21T17:30:14+00:00",
+        "deterministic": [
+          "ecmwf_ifs025",
+          "gfs_seamless",
+          "icon_seamless"
+        ],
+        "hrrr": "2026-12-21T16:00:00+00:00"
+      },
+      "failed": [],
+      "computedAt": "2026-12-21T11:46:23-06:00",
+      "independent": true,
+      "usesStageSepOutput": false,
+      "usesSpaceX": false
     },
-    "ceilingBeforeObservations": 94,
-    "predictionBeforeObservations": 94
+    "specialist": "Rocket launch weather specialist: this no-AI launch-page checker owns Mike's independent prediction."
   },
-  "updatedAt": "2026-12-21T11:34:37-06:00",
+  "updatedAt": "2026-12-21T11:46:23-06:00",
   "history": [
     {
       "t": 1797278428626,
@@ -5606,6 +5507,35 @@
       },
       "predictionBeforeObservations": 94,
       "observationPoints": 0
+    },
+    {
+      "t": 1797875183812,
+      "percent": 96,
+      "proxyPercent": 86,
+      "shownPercent": 91,
+      "spacex": null,
+      "stageSepPOpen": 0.921,
+      "stageSepPAny": 0.95655,
+      "stageSepGeneratedAtMs": 1797875052426,
+      "criteria": {
+        "padWind": 0.01,
+        "precip": 0.01,
+        "lightning": 0.01,
+        "upperWind": 0.01,
+        "cloudDeck": 0.048
+      },
+      "independent": true,
+      "stageSepCriteria": {
+        "padWind": 0,
+        "padGust": 0,
+        "precip": 0.01,
+        "lightning": 0.002,
+        "cloudDeck": 0.019,
+        "visibility": 0,
+        "upperWind": 0.061
+      },
+      "predictionBeforeObservations": 91,
+      "observationPoints": 0
     }
   ],
   "spacexSunday": {
@@ -5616,12 +5546,12 @@
     "text": "Teams are monitoring weather conditions which are currently 45% favorable for liftoff"
   },
   "display": {
-    "mikeExplain": "For Monday's 3:00 PM launch, SpaceX has not posted a weather chance for Monday, so the blend starts from the weather model's chance of at least one good hour in the window, 96%. That is then compared with how often Florida Falcon 9 and Falcon Heavy launches actually went when their weather forecast was about the same. Counting technical scrubs and unknown no-launches as misses gives 86%. Leaving those out and weighting the three weather groups, the learned weather rate is 99%. No later correction is applied yet. Starship has too few past attempts, so Falcon is the stand-in. That 99% is then capped by the published launch weather rules: pad wind, lightning, thick cloud reaching freezing air aloft, and upper-level winds. The strictest rule right now is upper-level winds, with a 6% chance of being violated, so the chance that rule is clear is 94%. Before looking at observations, the prediction could not be higher than that, which gives 94%. That ceiling is a choice, not a published formula. Real weather observations are now folded in. For thick cloud reaching freezing air aloft: a pilot report near McAllen at 9:22 AM CT gave cloud tops at 1,500 ft, far below the freezing level aloft of about 12,060 ft; the 6:00 AM CT Brownsville balloon put the freezing level aloft near 12,060 ft and found only thin moist pockets there (thickest about 769 ft), so it did not move the number. Airport reports on the ground: Port Isabel CLR at 10:53 AM CT; Brownsville CLR at 10:53 AM CT; Harlingen CLR at 10:52 AM CT; McAllen CLR at 10:53 AM CT; Corpus Christi SCT008 BKN012 OVC020 at 11:23 AM CT; Rockport SCT010 OVC014 at 11:31 AM CT. Surface wind near the launch site was at most about 3 knots. Visibility near the launch site was 10 miles. Low cloud or mist at the ground is not the same as thick cloud reaching freezing air aloft, so clearing at the ground does not raise the number by itself. The airport reports and the coastal stations at Brazos Santiago and Port Isabel are used only to check pad wind and visibility, and they showed no problem. Together, the observations move the thick-cloud clear chance by +3 points. After that, the strictest rule is upper-level winds. The ceiling after observations is 94%, so Mike's prediction is 94%, the same as before observations. How much each observation moves the number is a choice, not a published formula, and it is limited to 5 points. Extra forecasts, such as the airport forecasts, the Visit Starbase brief, and the weather model's own cloud breakdown, are not counted again. Satellite and radar pictures are not read automatically, so they are not part of the number. SpaceX has not posted a weather chance for Monday, so Sunday's 45% is not used. Past Falcon windows are also kept as learning points, including launches where weather was a concern and launches where weather was not an issue. Technical scrubs are never used as weather learning points. Among nearby past forecasts, leaving technical scrubs and unknown no-launches out, 99% launched. This is a prediction for fun, not an official forecast.",
+    "mikeExplain": "Mike's prediction is 91%. It is worked out on its own, from the same kinds of weather sources StageSep uses, fetched directly, plus real weather observations. It does not use StageSep's percentage or StageSep's rule chances, and it does not use SpaceX's percentage. SpaceX, StageSep, and Mike's prediction are three separate numbers. It checks each launch weather rule and multiplies the chance that each rule is clear: pad wind, rain, lightning, upper-level winds, and thick cloud reaching freezing air aloft. Right now the chance that each rule is a problem is: thick cloud reaching freezing air aloft 5%, upper-level winds 1%, lightning 1%, pad winds 1%, rain 1%. For thick cloud, it looks at cloud in the middle and high layers, where cloud can reach freezing air aloft, not at low cloud near the ground. The 6:00 AM CT Brownsville balloon put the freezing level aloft near 12,060 ft. Observations checked for cloud in freezing air aloft: balloon moist layer in freezing air about 2,362 ft thick; pilot reported cloud tops at 1,500 ft, far below the freezing level aloft. Low cloud or mist at the ground is not the same as thick cloud reaching freezing air aloft. Each rule keeps at least a 1% chance of being a problem, because a forecast can be wrong. The rule chances come from the weather data, but the formulas, their limits, and that 1% minimum are choices, not a method checked against past launches, so treat this number as an estimate. This is a prediction for fun, not an official forecast.",
     "forecastText": "Monday's launch window is 3:00 to 4:15 PM Central. At the launch site, at 3:00 PM the forecast is mostly sunny, about 69 degrees, with wind from the east at 5 mph, and at 4:00 PM it is sunny, about 68 degrees, with wind from the east at 5 mph.",
-    "forecastOdds": "The weather model's chance of good weather is 92% when the window opens, and 96% for at least one good hour before 4:15 PM. For watching, it gives a 100% chance of a good view.",
-    "forecastRules": "Chance each weather rule is a problem during the window: pad winds 0%, wind gusts 0%, rain 1%, lightning 0%, thick cloud 2%, visibility 0%, upper-level winds 6%. The weather model calls its confidence high.",
-    "forecastFrom": "Forecast from the weather model update at 11:34 AM Central, Monday.",
-    "status": "Monday forecast from the weather model update at 11:34 AM Central, Monday.",
-    "plain": "For Monday's 3:00 PM window, the weather model's chance at window open is 92%."
+    "forecastOdds": "StageSep's chance of good weather is 92% when the window opens, and 96% for at least one good hour before 4:15 PM. For watching, it gives a 100% chance of a good view.",
+    "forecastRules": "StageSep's chance that each weather rule is a problem during the window: pad winds 0%, wind gusts 0%, rain 1%, lightning 0%, thick cloud 2%, visibility 0%, upper-level winds 6%. StageSep calls its confidence high.",
+    "forecastFrom": "StageSep update at 11:44 AM Central, Monday.",
+    "status": "StageSep update at 11:44 AM Central, Monday.",
+    "plain": "For Monday's 3:00 PM window, StageSep's chance at window open is 92%."
   }
 }

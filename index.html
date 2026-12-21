@@ -363,7 +363,7 @@
           <p class="trendline" id="mikeTrend"></p>
         </div>
         <div>
-          <p class="who">Weather model</p>
+          <p class="who">StageSep</p>
           <p class="num" id="pOpen">—</p>
           <div class="topmeter" aria-hidden="true"><div class="topfill orig" id="topMeterOrig"></div></div>
           <p class="ageline" id="weatherAge"></p>
@@ -421,17 +421,17 @@
         </div>
         <details>
           <summary>How to read this chart</summary>
-          <p class="when">Read the number on the bar. Blue bars are earlier readings of Mike's prediction. The bright blue bar is the latest reading. Gold bars are Mike's prediction for the hours still ahead. The outlined gold bar is the 3:00 PM launch hour. <span id="chartScale">The top line is 100%.</span></p>
+          <p class="when">Read the number on the bar. Blue bars are earlier readings of Mike's prediction. The bright blue bar is the latest reading. Gold bars are Mike's prediction for the hours still ahead, held at his current prediction. The outlined gold bar is the 3:00 PM launch hour. <span id="chartScale">The top line is 100%.</span></p>
         </details>
       </div>
 
       <div class="panel">
         <h2>Forecast for the launch</h2>
         <p id="forecastText">Monday's launch window is 3:00 to 4:15 PM Central. At the launch site, the forecast is sunny, about 68 degrees, with wind from the east around 5 mph at 3:00 PM, and sunny, about 68 degrees, with wind from the east-southeast around 5 mph at 4:00 PM.</p>
-        <p class="when" id="forecastOdds">The weather model's chance of good weather is 71% when the window opens, and 90% for at least one good hour before 4:15 PM. For watching, it gives a 97% chance of a good view.</p>
-        <p class="when" id="forecastRules">Chance each weather rule is a problem during the window: pad winds 0%, wind gusts 0%, rain 3%, lightning 0%, thick cloud 36%, visibility 0%, upper-level winds 5%. Thick cloud is the main concern. The forecast models disagree on that cloud, and the weather model calls its confidence moderate.</p>
-        <p class="when" id="forecastFrom">Forecast from the weather model update at 5:44 PM Central, Sunday.</p>
-        <p class="when">The gold bars on Mike's prediction chart are Mike's prediction for the hours ahead. A forecast can change.</p>
+        <p class="when" id="forecastOdds">StageSep's chance of good weather is 71% when the window opens, and 90% for at least one good hour before 4:15 PM. For watching, it gives a 97% chance of a good view.</p>
+        <p class="when" id="forecastRules">StageSep's chance that each weather rule is a problem during the window: pad winds 0%, wind gusts 0%, rain 3%, lightning 0%, thick cloud 36%, visibility 0%, upper-level winds 5%. Thick cloud is the main concern. The forecast models disagree on that cloud, and StageSep calls its confidence moderate.</p>
+        <p class="when" id="forecastFrom">StageSep update at 5:44 PM Central, Sunday.</p>
+        <p class="when">The gold bars on Mike's prediction chart are Mike's prediction for the hours ahead, held at his current prediction. A forecast can change.</p>
         <p id="status"></p>
       </div>
 
@@ -578,10 +578,9 @@
         const hr = Number(hourKey(p.t));
         if (hr <= lastPastHour) continue;
         if (p.t > OPEN + 5 * 60 * 1000) continue;
-        const weatherPct = Math.round(p.p * 100);
-        const blend = sx == null ? weatherPct : mikeBlend(p.p, sx);
-        let pct = proxyOf(blend);
-        if (pct == null) continue;
+        // Gold bars ahead hold Mike's current independent prediction. They are not built from StageSep.
+        let pct = predsData && predsData.ai && predsData.ai.percent != null ? Number(predsData.ai.percent) : null;
+        if (pct == null || Number.isNaN(pct)) continue;
         const isLaunch = Math.abs(p.t - OPEN) < 5 * 60 * 1000;
         if (isLaunch) {
           const shown = predsData && predsData.ai && predsData.ai.percent != null ? Number(predsData.ai.percent) : null;
@@ -765,27 +764,13 @@
     }
 
     function mikeTrend(preds) {
-      const sx = preds && preds.spacex ? preds.spacex.percent : null;
-      const nowPct = preds && preds.ai ? preds.ai.percent : null;
-      if (sx == null || nowPct == null) return { word: "", plain: "", color: "" };
-      const launch = curve.find((p) => p.t === OPEN);
-      if (!launch || launch.p == null) return { word: "", plain: "", color: "" };
-      const predicted = proxyOf(Math.round((0.6 * (sx / 100) + 0.4 * launch.p) * 100));
-      const diff = predicted - nowPct;
-      let word = "Holding steady";
-      let plain = "Predicted for 3:00 PM: " + predicted + "%. That is about the same as Mike's prediction now, so the trend is holding steady.";
-      let color = "#7eb6d9";
-      if (diff >= 2) {
-        word = "Predicted up";
-        plain = "Predicted for 3:00 PM: " + predicted + "%. That is higher than Mike's prediction now, so the trend is up.";
-        color = "#5dca8a";
-      } else if (diff <= -2) {
-        word = "Predicted down";
-        plain = "Predicted for 3:00 PM: " + predicted + "%. That is lower than Mike's prediction now, so the trend is down.";
-        color = "#e07a5f";
-      }
-      plain += " This uses the weather model's forecast for the launch hour, mixed with SpaceX's latest percentage, then adjusted with past Florida Falcon launches the same way as Mike's prediction.";
-      return { word, plain, color };
+      const hist = preds && Array.isArray(preds.history) ? preds.history.filter((p) => isToday(p.t) && p.shownPercent != null && p.independent) : [];
+      if (hist.length < 2) return { word: "", plain: "", color: "" };
+      const a = Math.round(hist[hist.length - 2].shownPercent);
+      const b = Math.round(hist[hist.length - 1].shownPercent);
+      if (b - a >= 2) return { word: "Trending up", plain: "", color: "#5dca8a" };
+      if (a - b >= 2) return { word: "Trending down", plain: "", color: "#e07a5f" };
+      return { word: "Holding steady", plain: "", color: "#7eb6d9" };
     }
 
     const factorNames = {
@@ -912,17 +897,19 @@
         const factorSentence = (m) => "The chance that " + factorPhrase[m.id] + " is a problem " + (m.fell ? "fell" : "rose") + " from " + m.a + "% to " + m.b + "%, which " + (m.fell ? "helps" : "hurts") + " the launch.";
         let weather = "";
         if (wA != null && wB != null) {
-          if (wB > wA) weather = since + "the weather model's chance of good weather rose from " + wA + "% to " + wB + "%.";
-          else if (wB < wA) weather = since + "the weather model's chance of good weather fell from " + wA + "% to " + wB + "%.";
-          else weather = since + "the weather model's chance of good weather stayed at " + wB + "%.";
+          if (wB > wA) weather = since + "StageSep's chance of good weather rose from " + wA + "% to " + wB + "%.";
+          else if (wB < wA) weather = since + "StageSep's chance of good weather fell from " + wA + "% to " + wB + "%.";
+          else weather = since + "StageSep's chance of good weather stayed at " + wB + "%.";
         }
         if (weather) {
-          if (moved.length) weather += " " + moved.map(factorSentence).join(" ");
-          else if (wA !== wB) weather += " The saved readings for each weather rule do not show which one moved.";
           notes.push(weather);
         }
         const a = Math.round(prev.shownPercent);
         const b = Math.round(cur.shownPercent);
+        if (!prev.independent && cur.independent) {
+          let mikeNew = "Mike's prediction is now worked out independently, from weather sources fetched directly and from observations, without StageSep's or SpaceX's percentages. It is " + b + "%, compared with " + a + "% at the " + ctClock(prev.t) + " update, which used the earlier method.";
+          notes.push(mikeNew);
+        } else {
         const obsNow = cur.observationPoints != null ? Math.round(cur.observationPoints) : 0;
         const obsPrev = prev.observationPoints != null ? Math.round(prev.observationPoints) : 0;
         const obsPts = obsNow - obsPrev;
@@ -943,7 +930,9 @@
           if (obsPrev === 0) mike += " The observations " + (obsPts > 0 ? "added " : "took off ") + Math.abs(obsPts) + (Math.abs(obsPts) === 1 ? " point" : " points") + ", from " + beforeObs + "% to " + b + "%.";
           else mike += " The observations moved it " + (obsPts > 0 ? "up " : "down ") + Math.abs(obsPts) + (Math.abs(obsPts) === 1 ? " point" : " points") + " since that update.";
         }
+        if (moved.length) mike += " " + moved.map(factorSentence).join(" ");
         notes.push(mike);
+        }
       }
       if (notes.length) {
         trendEl.hidden = false;
@@ -970,7 +959,7 @@
         const tsx = document.getElementById("topMeterSx");
         if (tsx) tsx.style.width = Math.round(preds.spacex.percent) + "%";
         if (msn) msn.textContent = Math.round(preds.spacex.percent) + "%";
-        sxn.textContent = "SpaceX posted this at " + preds.spacex.postedLabel + ". It is their own weather chance, not the weather model's.";
+        sxn.textContent = "SpaceX posted this at " + preds.spacex.postedLabel + ". It is their own weather chance, shown separately.";
       }
       if (!preds || !preds.ai || preds.ai.percent == null) {
         ai.textContent = "—";
@@ -985,7 +974,7 @@
         const tmk = document.getElementById("topMeterMike");
         if (tmk) tmk.style.width = Math.round(preds.ai.percent) + "%";
         if (mmn) mmn.textContent = Math.round(preds.ai.percent) + "%";
-        ain.textContent = "For Monday's 3:00 PM launch, Mike's prediction starts as 60% of SpaceX's latest percentage plus 40% of the weather model's chance of at least one good hour in the window. That blend is 63%. It is then replaced by how often Florida Falcon 9 and Falcon Heavy launches actually went when their weather forecast was about the same, which gives 78%. Starship has too few past attempts, so Falcon is the stand-in. That 78% is then capped by the published launch weather rules: pad wind, lightning, thick cloud reaching freezing air aloft, and upper-level winds. The strictest rule right now is thick cloud reaching freezing air aloft, with a 35% chance of being violated, so the chance that rule is clear is 65%. The prediction cannot be higher than that, so Mike's prediction is 65%. That ceiling is a choice, not a published formula. SpaceX has not posted a weather chance for Monday, so Sunday's 45% is not shown as SpaceX's number for today. The 65% was calculated Sunday evening using that Sunday 45%. This is a prediction for fun, not an official forecast.";
+        ain.textContent = "Mike's prediction is worked out on its own from weather sources and observations. It does not use StageSep's percentage or SpaceX's percentage.";
       }
       if (preds && preds.display) {
         const d = preds.display;
@@ -1052,7 +1041,7 @@
         const trend = document.getElementById("trend");
         setTrend(trend, t.word, t.color, twoPart(weatherSeries()));
         if (preds && preds.ai && preds.ai.weatherModelPercent != null && preds.ai.forAttempt) {
-          document.getElementById("plain").textContent = "For Monday's 3:00 PM window, the weather model's chance at window open is " + Math.round(preds.ai.weatherModelPercent) + "%.";
+          document.getElementById("plain").textContent = "For Monday's 3:00 PM window, StageSep's chance at window open is " + Math.round(preds.ai.weatherModelPercent) + "%.";
         } else {
           document.getElementById("plain").textContent = t.plain || "This is the chance the weather at the pad is good enough to launch.";
         }
@@ -1061,7 +1050,7 @@
         showPreds(preds);
         showFactors(latest, preds);
         rememberAges(latest, preds);
-        document.getElementById("status").textContent = (preds && preds.display && preds.display.status) ? preds.display.status : "Monday forecast from the weather model update at 5:44 PM Central, Sunday.";
+        document.getElementById("status").textContent = (preds && preds.display && preds.display.status) ? preds.display.status : "StageSep update at 5:44 PM Central, Sunday.";
       } catch (e) {
         document.getElementById("plain").textContent = "The weather odds could not be loaded. The countdown still works.";
       }
