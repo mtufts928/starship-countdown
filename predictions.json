@@ -5315,11 +5315,12 @@
     },
     {
       "t": 1797865917799,
-      "percent": 53,
+      "percent": 65,
       "proxyPercent": 80,
       "spacex": null,
       "stageSepPOpen": 0.5,
-      "stageSepPAny": 0.64526
+      "stageSepPAny": 0.64526,
+      "shownPercent": 53
     }
   ],
   "spacexSunday": {
