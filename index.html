@@ -703,7 +703,7 @@
 
     function mikeSeries() {
       const src = (predsData && Array.isArray(predsData.history)) ? predsData.history : [];
-      return src.filter((p) => isToday(p.t) && p.percent != null).map((p) => ({ t: p.t, v: proxyOf(p.percent) }));
+      return src.filter((p) => isToday(p.t) && (p.shownPercent != null || p.percent != null)).map((p) => ({ t: p.t, v: p.shownPercent != null ? p.shownPercent : proxyOf(p.percent) }));
     }
 
     function trendWords() {
