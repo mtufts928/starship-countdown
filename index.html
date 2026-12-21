@@ -371,10 +371,10 @@
       <div class="factors" id="factorBox">
         <p class="objlabel">Weather factors Mike's prediction is watching</p>
         <ul class="factorlist" id="factorList">
-          <li>Pad winds, sustained, about 30 knots: 0% chance of being a problem.</li>
-          <li>Lightning and electrified clouds: 0% chance of being a problem.</li>
-          <li>Thick cloud reaching freezing air aloft: 47% chance of being a problem. This is the main concern. This is about clouds high enough to be in below-freezing air, not freezing weather at the ground.</li>
-          <li>Upper-level winds: 6% chance of being a problem.</li>
+          <li>Pad winds, sustained, about 30 knots: 0% chance of being a problem. This is the steady wind at ground level around the pad, not the wind high up.</li>
+          <li>Lightning and electrified clouds: 0% chance of being a problem. This is lightning nearby, or clouds charged enough that the rocket could set off lightning.</li>
+          <li>Thick cloud reaching freezing air aloft: 47% chance of being a problem. This is the main concern. A thick cloud layer high enough to reach below-freezing air can let the rocket trigger lightning. It is not freezing weather at the ground.</li>
+          <li>Upper-level winds: 6% chance of being a problem. These are winds high in the atmosphere, not the wind at the ground, and they can push the rocket off course as it climbs.</li>
         </ul>
         <p class="factortrend" id="factorTrend" hidden></p>
       </div>
@@ -833,7 +833,13 @@
           const label = rule.id === "cloudDeck" ? "Thick cloud reaching freezing air aloft" : rule.label;
           let text = label + ": " + pctChance(rule.violation || 0) + "% chance of being a problem.";
           if (strictest && rule.id === strictest) text += " This is the main concern.";
-          if (rule.id === "cloudDeck") text += " This is about clouds high enough to be in below-freezing air, not freezing weather at the ground.";
+          const explain = {
+            padWind: "This is the steady wind at ground level around the pad, not the wind high up.",
+            lightning: "This is lightning nearby, or clouds charged enough that the rocket could set off lightning.",
+            cloudDeck: "A thick cloud layer high enough to reach below-freezing air can let the rocket trigger lightning. It is not freezing weather at the ground.",
+            upperWind: "These are winds high in the atmosphere, not the wind at the ground, and they can push the rocket off course as it climbs."
+          };
+          if (explain[rule.id]) text += " " + explain[rule.id];
           li.textContent = text;
           list.appendChild(li);
         }
