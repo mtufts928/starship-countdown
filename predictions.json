@@ -5,7 +5,7 @@
     "note": "Sunday's 45% was cleared because SpaceX has not posted a weather chance for Monday, Dec 21."
   },
   "ai": {
-    "percent": 90,
+    "percent": 100,
     "method": "Independent: launch weather rules computed from StageSep's underlying sources fetched directly, plus observations. Does not use StageSep's output or SpaceX's percentage.",
     "rawBlend": 96,
     "proxy": {
@@ -146,7 +146,7 @@
         }
       },
       "sources": {
-        "nwsGrid": "2026-12-21T20:00:15+00:00",
+        "nwsGrid": "2026-12-21T20:45:14+00:00",
         "deterministic": [
           "ecmwf_ifs025",
           "gfs_seamless",
@@ -155,15 +155,15 @@
         "hrrr": "2026-12-21T19:00:00+00:00"
       },
       "failed": [],
-      "computedAt": "2026-12-21T14:45:51-06:00",
+      "computedAt": "2026-12-21T14:52:50-06:00",
       "independent": true,
       "usesStageSepOutput": false,
       "usesSpaceX": false
     },
     "specialist": "Rocket launch weather specialist: this no-AI launch-page checker owns Mike's independent prediction.",
     "window": {
-      "mainPercent": 90,
-      "windowPercent": 90,
+      "mainPercent": 100,
+      "windowPercent": 100,
       "addsPoints": 0,
       "targetUtc": "2026-12-21T21:10:00+00:00",
       "closeUtc": "2026-12-21T22:15:00+00:00",
@@ -191,10 +191,41 @@
         "16:15"
       ],
       "method": "Window chance: same rule formulas as Mike's independent prediction, counting each rule as clear if it clears at some time from the liftoff target to window close. Never below the chance at the liftoff target. Independent of StageSep's output and SpaceX's percentage.",
-      "computedAt": "2026-12-21T14:46:12-06:00"
+      "computedAt": "2026-12-21T14:53:07-06:00",
+      "leadTime": {
+        "scale": 0.0477,
+        "applied": true,
+        "weatherGoodAtTarget": true,
+        "windowPercentBefore": 90,
+        "windowRulesAdjusted": {
+          "padWind": 0.0005,
+          "precip": 0.0005,
+          "lightning": 0.0005,
+          "upperWind": 0.0005,
+          "cloudDeck": 0.0029
+        }
+      }
+    },
+    "leadTime": {
+      "scale": 0.0477,
+      "hoursToTarget": 0.286,
+      "leadHours": 6.0,
+      "weatherGood": true,
+      "applied": true,
+      "percentBefore": 90,
+      "percentAfter": 100,
+      "method": "From 6 hours before the liftoff target, the 1% minimum on each weather rule and the penalty for cloud forecasts changing since yesterday shrink steadily toward liftoff (scale = hours to target / 6), only while no weather rule shows a real problem above those allowances.",
+      "targetUtc": "2026-12-21T21:10:00+00:00",
+      "rulesAdjusted": {
+        "padWind": 0.0005,
+        "precip": 0.0005,
+        "lightning": 0.0005,
+        "upperWind": 0.0005,
+        "cloudDeck": 0.0029
+      }
     }
   },
-  "updatedAt": "2026-12-21T14:45:51-06:00",
+  "updatedAt": "2026-12-21T14:52:50-06:00",
   "history": [
     {
       "t": 1797278428626,
@@ -6090,6 +6121,37 @@
       },
       "predictionBeforeObservations": 90,
       "observationPoints": 0
+    },
+    {
+      "t": 1797886370585,
+      "percent": 96,
+      "proxyPercent": 86,
+      "shownPercent": 100,
+      "spacex": null,
+      "stageSepPOpen": 0.929,
+      "stageSepPAny": 0.96096,
+      "stageSepGeneratedAtMs": 1797885852062,
+      "criteria": {
+        "padWind": 0.01,
+        "precip": 0.01,
+        "lightning": 0.01,
+        "upperWind": 0.01,
+        "cloudDeck": 0.06
+      },
+      "independent": true,
+      "stageSepCriteria": {
+        "padWind": 0,
+        "padGust": 0,
+        "precip": 0.01,
+        "lightning": 0.002,
+        "cloudDeck": 0.009,
+        "visibility": 0,
+        "upperWind": 0.058
+      },
+      "predictionBeforeObservations": 90,
+      "observationPoints": 0,
+      "leadTimeScale": 0.0477,
+      "leadTimeApplied": true
     }
   ],
   "spacexSunday": {
@@ -6100,7 +6162,7 @@
     "text": "Teams are monitoring weather conditions which are currently 45% favorable for liftoff"
   },
   "display": {
-    "mikeExplain": "Mike's prediction is 90%. It is worked out on its own, from the same kinds of weather sources StageSep uses, fetched directly, plus real weather observations. It does not use StageSep's percentage or StageSep's rule chances, and it does not use SpaceX's percentage. SpaceX, StageSep, and Mike's prediction are three separate numbers. It checks each launch weather rule and multiplies the chance that each rule is clear: pad wind, rain, lightning, upper-level winds, and thick cloud reaching freezing air aloft. Right now the chance that each rule is a problem is: thick cloud reaching freezing air aloft 6%, upper-level winds 1%, lightning 1%, pad winds 1%, rain 1%. For thick cloud, it looks at cloud in the middle and high layers, where cloud can reach freezing air aloft, not at low cloud near the ground. The 6:00 AM CT Brownsville balloon put the freezing level aloft near 12,060 ft. Observations checked for cloud in freezing air aloft: balloon moist layer in freezing air about 2,362 ft thick; pilot reported cloud tops at 1,500 ft, far below the freezing level aloft. The thick-cloud rule is about a layer at least 4,500 ft thick. Low cloud or mist at the ground is not the same as thick cloud reaching freezing air aloft. Each rule keeps at least a 1% chance of being a problem, because a forecast can be wrong. The rule chances come from the weather data, but the formulas, their limits, and that 1% minimum are choices, not a method checked against past launches, so treat this number as an estimate. This is a prediction for fun, not an official forecast.",
+    "mikeExplain": "Mike's prediction is 100%. It is worked out on its own, from the same kinds of weather sources StageSep uses, fetched directly, plus real weather observations. It does not use StageSep's percentage or StageSep's rule chances, and it does not use SpaceX's percentage. SpaceX, StageSep, and Mike's prediction are three separate numbers. It checks each launch weather rule and multiplies the chance that each rule is clear: pad wind, rain, lightning, upper-level winds, and thick cloud reaching freezing air aloft. Right now the chance that each rule is a problem is: thick cloud reaching freezing air aloft 0%, upper-level winds 0%, lightning 0%, pad winds 0%, rain 0%. For thick cloud, it looks at cloud in the middle and high layers, where cloud can reach freezing air aloft, not at low cloud near the ground. The 6:00 AM CT Brownsville balloon put the freezing level aloft near 12,060 ft. Observations checked for cloud in freezing air aloft: balloon moist layer in freezing air about 2,362 ft thick; pilot reported cloud tops at 1,500 ft, far below the freezing level aloft. The thick-cloud rule is about a layer at least 4,500 ft thick. Low cloud or mist at the ground is not the same as thick cloud reaching freezing air aloft. Each rule normally keeps at least a 1% chance of being a problem, because a forecast can be wrong. Starting 6 hours before the liftoff target, that minimum and the extra allowance for cloud forecasts changing since yesterday shrink steadily as liftoff gets closer, but only while the weather itself stays good. The rule chances come from the weather data, but the formulas, their limits, and that 1% minimum are choices, not a method checked against past launches, so treat this number as an estimate. This is a prediction for fun, not an official forecast.",
     "forecastText": "Monday's launch window is 3:00 to 4:15 PM Central. At the launch site, at 3:00 PM the forecast is sunny, about 68 degrees, with wind from the east at 5 mph, and at 4:00 PM it is sunny, about 69 degrees, with wind from the east-southeast at 5 mph.",
     "forecastOdds": "StageSep's chance of good weather is 93% when the window opens, and 96% for at least one good hour before 4:15 PM. For watching, it gives a 100% chance of a good view.",
     "forecastRules": "StageSep's chance that each weather rule is a problem during the window: pad winds 0%, wind gusts 0%, rain 1%, lightning 0%, thick cloud 1%, visibility 0%, upper-level winds 6%. StageSep calls its confidence high.",
