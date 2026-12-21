@@ -324,23 +324,23 @@
   <main>
     <section class="scoreboard" aria-label="Scoreboard">
       <h2>Scoreboard · season total</h2>
-      <p class="winner">No launches scored yet</p>
+      <p class="winner">StageSep leads</p>
       <div class="scores">
-        <div><p class="who">SpaceX says</p><p class="num sx">0</p></div>
-        <div><p class="who">Mike's prediction</p><p class="num mk">0</p></div>
-        <div><p class="who">StageSep</p><p class="num wm">0</p></div>
+        <div><p class="who">SpaceX says</p><p class="num sx">234.9</p></div>
+        <div><p class="who">Mike's prediction</p><p class="num mk">212.4</p></div>
+        <div><p class="who">StageSep</p><p class="num wm">270.3</p></div>
       </div>
-      <p class="why">Sunday, Dec 20 was scrubbed for a ground-side issue, not weather, so it is not scored. Its last calls were SpaceX 45%, Mike's prediction 51%, and StageSep 10%.</p>
+      <p class="why">Sunday, Dec 20 was scrubbed for a ground-side issue, but the weather in that window is scored anyway. The estimate is that weather would have allowed a launch about 20% of the time. That estimate counts as the result, and Sunday gets weight 3 because the weather stayed questionable until close to launch.</p>
       <details>
         <summary>Click to see formula that determines winner</summary>
         <p>If the weather was good enough to launch, the result counts as 100. If it was not, the result counts as 0.</p>
         <p>How far off = the difference between the prediction and that result.</p>
         <p>Accuracy = 100 − how far off.</p>
         <p>Score for one launch = accuracy + hours before the window opens.</p>
-        <p>That score is then multiplied by how hard the weather was to call. Clear weather that launched counts 1. Weather that was a concern most of the time and was scrubbed for weather also counts 1. Weather that stayed questionable until close to launch counts 3. A scrub that was not about weather is not scored.</p>
+        <p>That score is then multiplied by how hard the weather was to call. Clear weather that launched counts 1. Weather that was a concern most of the time and was scrubbed for weather also counts 1. Weather that stayed questionable until close to launch counts 3. If an attempt is called off for something other than weather, it can still be scored from an estimate of how likely the weather was to allow a launch.</p>
         <p>The season total adds up those weighted scores. The highest total leads.</p>
         <p>Adding the hours is the way lead time is counted here. That add-on, and the weights 1 and 3, are choices, not rules that were set separately.</p>
-        <p>Sunday, Dec 20 was scrubbed for a ground-side issue, not weather, so it adds nothing to the season total. For reference only, its last calls would have scored: Mike's prediction 51%, made at 1:12 PM CT, 1.8 hours ahead, 51 + 1.8 = 52.8. SpaceX 45%, posted at 11:40 AM CT, 3.3 hours ahead, 45 + 3.3 = 48.3. StageSep 10%, last updated at 2:54 PM CT, 0.1 hours ahead, 10 + 0.1 = 10.1.</p>
+        <p>Sunday, Dec 20 was scrubbed for a ground-side issue. The result used here is 20, an educated estimate that weather would have allowed a launch about 20% of the time. Accuracy is 100 minus how far each call was from 20. StageSep 10%, last updated at 2:54 PM CT, 0.1 hours ahead: 90 + 0.1 = 90.1, times weight 3 = 270.3. SpaceX 45%, posted at 11:40 AM CT, 3.3 hours ahead: 75 + 3.3 = 78.3, times weight 3 = 234.9. Mike's prediction 51%, made at 1:12 PM CT, 1.8 hours ahead: 69 + 1.8 = 70.8, times weight 3 = 212.4. Sunday counts at weight 3 because the weather stayed questionable until close to launch.</p>
         <p>Earlier Sunday, before 1:12 PM, Mike's prediction showed 32%. With that earlier number, SpaceX's 45% was closer.</p>
       </details>
     </section>
