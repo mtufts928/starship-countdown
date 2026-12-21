@@ -376,6 +376,7 @@
         <p class="clock" id="catchTime">--:--:--</p>
         <p class="when" id="catchWhen"></p>
       </div>
+      <p class="updatesstate" id="catchPredNote" hidden></p>
       <div class="simple">
         <div>
           <p class="who">SpaceX says</p>
@@ -399,7 +400,7 @@
         </div>
       </div>
       <div class="factors" id="factorBox">
-        <p class="objlabel">Weather factors Mike's prediction is watching</p>
+        <p class="objlabel" id="factorHeading">Weather factors Mike's prediction is watching</p>
         <ul class="factorlist" id="factorList">
           <li class="mainfactor">Thick cloud reaching freezing air aloft: 47% chance of being a problem. This is the main thing. A thick cloud layer high enough to reach below-freezing air can let the rocket trigger lightning. It is not freezing weather at the ground.</li>
           <li>Upper-level winds: 6% chance of being a problem. These are winds high in the atmosphere, not the wind at the ground, and they can push the rocket off course as it climbs.</li>
@@ -445,7 +446,7 @@
       </div>
 
       <div class="panel">
-        <h2>Mike's prediction today, plus the forecast</h2>
+        <h2 id="chartHeading">Mike's prediction today, plus the forecast</h2>
         <p class="when">Each bar is one hour of Mike's prediction. A taller bar means a better chance.</p>
         <svg id="chart" viewBox="0 0 720 280" role="img" aria-label="Bars showing Mike's prediction through today"></svg>
         <div class="legend">
@@ -455,12 +456,12 @@
         </div>
         <details>
           <summary>How to read this chart</summary>
-          <p class="when">Read the number on the bar. Blue bars are earlier readings of Mike's prediction. The bright blue bar is the latest reading. Gold bars are Mike's prediction for the hours still ahead, held at his current prediction. The outlined gold bar is the 3:00 PM launch hour. <span id="chartScale">The top line is 100%.</span></p>
+          <p class="when">Read the number on the bar. Blue bars are earlier readings of Mike's prediction. The bright blue bar is the latest reading. Gold bars are Mike's prediction for the hours still ahead, held at his current prediction. <span id="chartGoalHelp">The outlined gold bar is the 3:00 PM launch hour.</span> <span id="chartScale">The top line is 100%.</span></p>
         </details>
       </div>
 
       <div class="panel">
-        <h2>Forecast for the launch</h2>
+        <h2 id="forecastHeading">Forecast for the launch</h2>
         <p id="forecastText">Monday's launch window is 3:00 to 4:15 PM Central. At the launch site, the forecast is sunny, about 68 degrees, with wind from the east around 5 mph at 3:00 PM, and sunny, about 68 degrees, with wind from the east-southeast around 5 mph at 4:00 PM.</p>
         <p class="when" id="forecastOdds">StageSep's chance of good weather is 71% when the window opens, and 90% for at least one good hour before 4:15 PM. For watching, it gives a 97% chance of a good view.</p>
         <p class="when" id="forecastRules">StageSep's chance that each weather rule is a problem during the window: pad winds 0%, wind gusts 0%, rain 3%, lightning 0%, thick cloud 36%, visibility 0%, upper-level winds 5%. Thick cloud is the main concern. The forecast models disagree on that cloud, and StageSep calls its confidence moderate.</p>
@@ -510,19 +511,22 @@
       const box = document.getElementById("catchClock");
       if (!box) return;
       const now = Date.now();
-      const boosterAt = OPEN + BOOSTER_CATCH_AFTER_MS;
-      const shipAt = OPEN + SHIP_CATCH_AFTER_MS;
+      const ct = predsData && predsData.catchTarget ? predsData.catchTarget : null;
+      const baseLiftoff = (ct && ct.liftoffUtc && !Number.isNaN(Date.parse(ct.liftoffUtc))) ? Date.parse(ct.liftoffUtc) : OPEN;
+      const boosterAt = (ct && ct.boosterCatchUtc && !Number.isNaN(Date.parse(ct.boosterCatchUtc))) ? Date.parse(ct.boosterCatchUtc) : (baseLiftoff + BOOSTER_CATCH_AFTER_MS);
+      const shipAt = (ct && ct.shipCatchUtc && !Number.isNaN(Date.parse(ct.shipCatchUtc))) ? Date.parse(ct.shipCatchUtc) : (baseLiftoff + SHIP_CATCH_AFTER_MS);
+      const basisNote = (ct && ct.liftoffSource) ? ("Based on liftoff time (" + ct.liftoffSource + ").") : "This assumes liftoff at the start of the window.";
       const label = document.getElementById("catchLabel");
       const time = document.getElementById("catchTime");
       const when = document.getElementById("catchWhen");
       if (now < boosterAt) {
         label.textContent = "Time until booster catch";
         time.textContent = hms(boosterAt - now);
-        when.textContent = "Planned " + ctWhen(boosterAt) + ", about 6 and a half minutes after liftoff. This assumes liftoff at the start of the window.";
+        when.textContent = "Planned " + ctWhen(boosterAt) + ", about 6 and a half minutes after liftoff. " + basisNote;
       } else if (now < shipAt) {
         label.textContent = "Time until Starship return catch";
         time.textContent = hms(shipAt - now);
-        when.textContent = "This clock starts once the booster is back. Planned ship catch " + ctWhen(shipAt) + ", about 22 and a half hours after liftoff. This assumes liftoff at the start of the window, and that the booster was brought back.";
+        when.textContent = "This clock starts once the booster is back. Planned ship catch " + ctWhen(shipAt) + ", about 22 and a half hours after liftoff. " + (ct ? basisNote : "This assumes liftoff at the start of the window, and that the booster was brought back.");
       } else {
         label.textContent = "Starship return catch";
         time.textContent = "00:00:00";
@@ -621,7 +625,28 @@
       return falconProxy[i];
     }
 
+    function isCatchMode(preds) {
+      const p = preds || predsData;
+      return Boolean(p && p.phase === "ship_catch");
+    }
+
+    function activeHistory(preds) {
+      const p = preds || predsData;
+      if (!p || !Array.isArray(p.history)) return [];
+      if (isCatchMode(p)) {
+        return p.history.filter((h) => h.phase === "ship_catch" && h.shownPercent != null);
+      }
+      return p.history.filter((h) => isToday(h.t) && h.shownPercent != null);
+    }
+
     function mikeHourlyToday() {
+      if (isCatchMode(predsData)) {
+        const buckets = new Map();
+        for (const p of activeHistory(predsData)) {
+          buckets.set(ctDay(p.t) + "-" + hourKey(p.t), p);
+        }
+        return Array.from(buckets.values());
+      }
       const sx = predsData && predsData.spacex ? predsData.spacex.percent : null;
       const source = (predsData && Array.isArray(predsData.history) && predsData.history.length)
         ? predsData.history
@@ -635,28 +660,49 @@
     }
 
     function draw() {
+      const catchMode = isCatchMode(predsData);
       const sx = predsData && predsData.spacex ? predsData.spacex.percent : null;
       const past = mikeHourlyToday().map((r) => ({ t: r.t, pct: Math.max(0, r.shownPercent != null ? r.shownPercent : proxyOf(r.percent)), kind: "past" }));
-      const lastPastHour = past.length ? Number(hourKey(past[past.length - 1].t)) : -1;
       const future = [];
       const ceiling = predsData && predsData.ai && predsData.ai.publishedRules && predsData.ai.publishedRules.ceiling != null
         ? Number(predsData.ai.publishedRules.ceiling)
         : null;
-      for (const p of curve) {
-        if (!isToday(p.t) || p.p == null) continue;
-        const hr = Number(hourKey(p.t));
-        if (hr <= lastPastHour) continue;
-        if (p.t > OPEN + 5 * 60 * 1000) continue;
-        // Gold bars ahead hold Mike's current independent prediction. They are not built from StageSep.
-        let pct = predsData && predsData.ai && predsData.ai.percent != null ? Number(predsData.ai.percent) : null;
-        if (pct == null || Number.isNaN(pct)) continue;
-        const isLaunch = Math.abs(p.t - OPEN) < 5 * 60 * 1000;
-        if (isLaunch) {
-          const shown = predsData && predsData.ai && predsData.ai.percent != null ? Number(predsData.ai.percent) : null;
-          if (shown != null && !Number.isNaN(shown)) pct = shown;
-          else if (ceiling != null && !Number.isNaN(ceiling)) pct = Math.min(pct, ceiling);
+      if (catchMode) {
+        const pct = predsData && predsData.ai && predsData.ai.percent != null ? Number(predsData.ai.percent) : null;
+        const ct = predsData && predsData.catchTarget;
+        const shipAt = (ct && ct.shipCatchUtc && !Number.isNaN(Date.parse(ct.shipCatchUtc))) ? Date.parse(ct.shipCatchUtc) : (OPEN + SHIP_CATCH_AFTER_MS);
+        const startFrom = past.length ? past[past.length - 1].t : Date.now();
+        const nextHr = Math.floor(startFrom / 3600000) * 3600000 + 3600000;
+        const goalHr = Math.floor(shipAt / 3600000) * 3600000;
+        if (pct != null && !Number.isNaN(pct)) {
+          // Step in 2-hour increments if more than 12 hours away so bar labels stay legible, then hourly near catch
+          const hrsLeft = Math.max(0, Math.round((goalHr - nextHr) / 3600000));
+          const stepMs = hrsLeft > 12 ? 2 * 3600000 : 3600000;
+          for (let t = nextHr; t < goalHr; t += stepMs) {
+            future.push({ t, pct: Math.max(0, pct), kind: "forecast" });
+          }
+          if (goalHr >= nextHr) {
+            future.push({ t: shipAt, pct: Math.max(0, pct), kind: "launch" });
+          }
         }
-        future.push({ t: p.t, pct: Math.max(0, pct), kind: isLaunch ? "launch" : "forecast" });
+      } else {
+        const lastPastHour = past.length ? Number(hourKey(past[past.length - 1].t)) : -1;
+        for (const p of curve) {
+          if (!isToday(p.t) || p.p == null) continue;
+          const hr = Number(hourKey(p.t));
+          if (hr <= lastPastHour) continue;
+          if (p.t > OPEN + 5 * 60 * 1000) continue;
+          // Gold bars ahead hold Mike's current independent prediction. They are not built from StageSep.
+          let pct = predsData && predsData.ai && predsData.ai.percent != null ? Number(predsData.ai.percent) : null;
+          if (pct == null || Number.isNaN(pct)) continue;
+          const isLaunch = Math.abs(p.t - OPEN) < 5 * 60 * 1000;
+          if (isLaunch) {
+            const shown = predsData && predsData.ai && predsData.ai.percent != null ? Number(predsData.ai.percent) : null;
+            if (shown != null && !Number.isNaN(shown)) pct = shown;
+            else if (ceiling != null && !Number.isNaN(ceiling)) pct = Math.min(pct, ceiling);
+          }
+          future.push({ t: p.t, pct: Math.max(0, pct), kind: isLaunch ? "launch" : "forecast" });
+        }
       }
       if (past.length) past[past.length - 1].kind = "latest";
       const rows = past.concat(future);
@@ -839,7 +885,7 @@
     }
 
     function mikeTrend(preds) {
-      const hist = preds && Array.isArray(preds.history) ? preds.history.filter((p) => isToday(p.t) && p.shownPercent != null && p.independent) : [];
+      const hist = activeHistory(preds).filter((p) => p.independent);
       if (hist.length < 2) return { word: "", plain: "", color: "" };
       const a = Math.round(hist[hist.length - 2].shownPercent);
       const b = Math.round(hist[hist.length - 1].shownPercent);
@@ -945,7 +991,7 @@
         const topIsMain = top && (top.violation || 0) >= 0.10;
         // Mike, Dec 21, 2026 1:11 PM CT: list only factors that are a real concern,
         // are changing, or may become a concern. Hide the quiet 0% and 1% lines.
-        const fHist = preds && Array.isArray(preds.history) ? preds.history.filter((h) => isToday(h.t) && h.shownPercent != null) : [];
+        const fHist = activeHistory(preds);
         const fCur = fHist.length ? fHist[fHist.length - 1] : null;
         let fAgo = null;
         if (fCur) {
@@ -1025,7 +1071,7 @@
         }
         return best && Math.abs(best.t - t) <= 20 * 60 * 1000 ? best.crit : null;
       };
-      const mikeHist = preds && Array.isArray(preds.history) ? preds.history.filter((p) => isToday(p.t) && p.shownPercent != null) : [];
+      const mikeHist = activeHistory(preds);
       if (mikeHist.length >= 2) {
         let prev = mikeHist[mikeHist.length - 2];
         const cur = mikeHist[mikeHist.length - 1];
@@ -1060,7 +1106,8 @@
           moved.push({ id, a, b, fell: b < a });
         }
         moved.sort((x, y) => Math.abs(y.b - y.a) - Math.abs(x.b - x.a));
-        const factorSentence = (m) => "The chance that " + factorPhrase[m.id] + " is a problem " + (m.fell ? "fell" : "rose") + " from " + m.a + "% to " + m.b + "%, which " + (m.fell ? "helps" : "hurts") + " the launch.";
+        const eventWord = isCatchMode(preds) ? "the ship catch" : "the launch";
+        const factorSentence = (m) => "The chance that " + factorPhrase[m.id] + " is a problem " + (m.fell ? "fell" : "rose") + " from " + m.a + "% to " + m.b + "%, which " + (m.fell ? "helps" : "hurts") + " " + eventWord + ".";
         let weather = "";
         if (wA != null && wB != null) {
           if (wB > wA) weather = since + "StageSep's chance of good weather rose from " + wA + "% to " + wB + "%.";
@@ -1102,7 +1149,7 @@
         if (b > a) mike = "Mike's prediction rose from " + a + "% to " + b + "%.";
         else if (b < a) mike = "Mike's prediction fell from " + a + "% to " + b + "%.";
         else mike = "Mike's prediction stayed at " + b + "%.";
-        if (!weather) mike = since + mike.charAt(0).toLowerCase() + mike.slice(1);
+        if (!weather) mike = since + mike;
         const modelPart = beforeObs - a;
         if (moved.length && modelPart !== 0) {
           const m = moved[0];
@@ -1134,13 +1181,36 @@
     }
 
     function showPreds(preds) {
+      const catchMode = isCatchMode(preds);
+      const banner = document.getElementById("catchPredNote");
+      if (banner) {
+        if (catchMode) {
+          const lbl = (preds && preds.catchTarget && preds.catchTarget.label) ? preds.catchTarget.label : "Starship return catch";
+          banner.hidden = false;
+          banner.textContent = "Starship return catch weather (" + lbl + ") · Best guess using launch weather rules (SpaceX does not publish catch weather limits)";
+        } else {
+          banner.hidden = true;
+          banner.textContent = "";
+        }
+      }
+      const fh = document.getElementById("factorHeading");
+      if (fh) fh.textContent = catchMode ? "Weather factors Mike's prediction is watching for the ship catch (best guess using launch rules)" : "Weather factors Mike's prediction is watching";
+      const ch = document.getElementById("chartHeading");
+      if (ch) ch.textContent = catchMode ? "Mike's ship-catch prediction, plus the forecast" : "Mike's prediction today, plus the forecast";
+      const cg = document.getElementById("chartGoalHelp");
+      if (cg) cg.textContent = catchMode ? "The outlined gold bar is the planned ship catch hour." : "The outlined gold bar is the 3:00 PM launch hour.";
+      const fch = document.getElementById("forecastHeading");
+      if (fch) fch.textContent = catchMode ? "Forecast for the ship catch" : "Forecast for the launch";
+
       const sx = document.getElementById("spacexPct");
       const sxn = document.getElementById("spacexNote");
       const ai = document.getElementById("aiPct");
       const ain = document.getElementById("aiNote");
       if (!preds || !preds.spacex || preds.spacex.percent == null) {
         sx.textContent = "—";
-        sxn.textContent = "SpaceX has not posted a weather chance for Monday's launch.";
+        const tsx0 = document.getElementById("topMeterSx");
+        if (tsx0) tsx0.style.width = "0%";
+        sxn.textContent = (preds && preds.spacex && preds.spacex.note) ? preds.spacex.note : (catchMode ? "SpaceX has not posted a weather chance for the Starship return catch." : "SpaceX has not posted a weather chance for this launch.");
       } else {
         sx.textContent = Math.round(preds.spacex.percent) + "%";
         const ms = document.getElementById("meterSx");
@@ -1217,23 +1287,37 @@
         predsData = preds;
         points = hist.points || [];
         curve = (latest.charts && latest.charts.goCurve) || [];
-        const pct = (preds && preds.ai && preds.ai.weatherModelPercent != null)
-          ? Math.round(preds.ai.weatherModelPercent)
-          : Math.round(latest.go.pOpen * 100);
-        document.getElementById("pOpen").textContent = pct + "%";
-        const mo = document.getElementById("meterOrig");
-        const mon = document.getElementById("meterOrigN");
-        if (mo) mo.style.width = pct + "%";
-        const tmo = document.getElementById("topMeterOrig");
-        if (tmo) tmo.style.width = pct + "%";
-        if (mon) mon.textContent = pct + "%";
-        const t = trendWords();
-        const trend = document.getElementById("trend");
-        setTrend(trend, t.word, t.color, partsFromWord(t.word));
-        if (preds && preds.ai && preds.ai.weatherModelPercent != null && preds.ai.forAttempt) {
-          document.getElementById("plain").textContent = "For Monday's 3:00 PM window, StageSep's chance at window open is " + Math.round(preds.ai.weatherModelPercent) + "%.";
+        if (isCatchMode(preds)) {
+          document.getElementById("pOpen").textContent = "—";
+          const mo = document.getElementById("meterOrig");
+          const mon = document.getElementById("meterOrigN");
+          if (mo) mo.style.width = "0%";
+          const tmo = document.getElementById("topMeterOrig");
+          if (tmo) tmo.style.width = "0%";
+          if (mon) mon.textContent = "—";
+          const trend = document.getElementById("trend");
+          if (trend) trend.innerHTML = "";
+          const wa = document.getElementById("weatherAge");
+          if (wa) wa.textContent = "No catch forecast";
         } else {
-          document.getElementById("plain").textContent = t.plain || "This is the chance the weather at the pad is good enough to launch.";
+          const pct = (preds && preds.ai && preds.ai.weatherModelPercent != null)
+            ? Math.round(preds.ai.weatherModelPercent)
+            : Math.round(latest.go.pOpen * 100);
+          document.getElementById("pOpen").textContent = pct + "%";
+          const mo = document.getElementById("meterOrig");
+          const mon = document.getElementById("meterOrigN");
+          if (mo) mo.style.width = pct + "%";
+          const tmo = document.getElementById("topMeterOrig");
+          if (tmo) tmo.style.width = pct + "%";
+          if (mon) mon.textContent = pct + "%";
+          const t = trendWords();
+          const trend = document.getElementById("trend");
+          setTrend(trend, t.word, t.color, partsFromWord(t.word));
+          if (preds && preds.ai && preds.ai.weatherModelPercent != null && preds.ai.forAttempt) {
+            document.getElementById("plain").textContent = "For Monday's 3:00 PM window, StageSep's chance at window open is " + Math.round(preds.ai.weatherModelPercent) + "%.";
+          } else {
+            document.getElementById("plain").textContent = t.plain || "This is the chance the weather at the pad is good enough to launch.";
+          }
         }
         draw();
         showForecast(latest);
@@ -1273,9 +1357,20 @@
       }
     }
     function rememberAges(latest, preds) {
+      ageTimes.spacex = null;
+      ageTimes.mike = null;
+      ageTimes.weather = null;
       if (preds && preds.spacex && preds.spacex.postedAt) {
         const t = Date.parse(preds.spacex.postedAt);
         if (!Number.isNaN(t)) ageTimes.spacex = t;
+      }
+      if (isCatchMode(preds)) {
+        const mt = preds && preds.updatedAt ? Date.parse(preds.updatedAt) : NaN;
+        if (!Number.isNaN(mt)) ageTimes.mike = mt;
+        paintAges();
+        const wa = document.getElementById("weatherAge");
+        if (wa) wa.textContent = "No catch forecast";
+        return;
       }
       // Age is how old the prediction's inputs are, not when this page last checked.
       const inputTimes = [];
