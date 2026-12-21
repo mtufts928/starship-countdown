@@ -5,23 +5,23 @@
     "note": "Sunday's 45% was cleared because SpaceX has not posted a weather chance for Monday, Dec 21."
   },
   "ai": {
-    "percent": 65,
-    "method": "Falcon history proxy of the 60% SpaceX and 40% StageSep blend, then capped by the published launch weather rules",
-    "rawBlend": 63,
+    "percent": 53,
+    "method": "Falcon history proxy, then capped by the published launch weather rules",
+    "rawBlend": 65,
     "proxy": {
       "source": "513 Florida Falcon 9 and Falcon Heavy launch windows, 2020-2026",
       "rule": "Share that launched among windows whose pre-launch favorable forecast was within 10 points of the blend",
       "sampleNearBlend": 45,
       "launchedNearBlend": 23
     },
-    "stageSepPOpen": 0.716,
-    "stageSepPAny": 0.89907,
-    "rangeLow": 72,
+    "stageSepPOpen": 0.5,
+    "stageSepPAny": 0.64526,
+    "rangeLow": 50,
     "rangeHigh": null,
-    "stageSepGeneratedAtMs": 1797807252706,
-    "note": "A prediction for fun, not an official forecast. Monday's weather-model numbers are used. SpaceX has not posted a weather chance for Monday, so Sunday's 45% is cleared from the current SpaceX number. The 65% prediction was calculated Sunday evening using that Sunday 45%. Sunday's scoreboard is unchanged.",
-    "beforePublishedRules": 78,
-    "weatherModelPercent": 72,
+    "stageSepGeneratedAtMs": 1797865453124,
+    "note": "A prediction for fun, not an official forecast. SpaceX has not posted a weather chance for Monday, so the blend starts from the weather model's chance of at least one good hour in the window, 65%.",
+    "beforePublishedRules": 80,
+    "weatherModelPercent": 50,
     "forAttempt": "Monday, Dec 21, 3:00 PM Central",
     "publishedRules": {
       "choice": "The prediction cannot be higher than the chance the strictest published rule is clear. That ceiling is my choice, not a published formula.",
@@ -34,29 +34,38 @@
         {
           "id": "lightning",
           "label": "Lightning and electrified clouds",
-          "violation": 0.003
+          "violation": 0.002
         },
         {
           "id": "cloudDeck",
           "label": "Thick cloud through freezing temperatures",
-          "violation": 0.346
+          "violation": 0.47
         },
         {
           "id": "upperWind",
           "label": "Upper-level winds",
-          "violation": 0.049
+          "violation": 0.061
         }
       ],
       "strictest": "cloudDeck",
-      "strictestViolation": 0.346,
-      "ceiling": 65,
+      "strictestViolation": 0.47,
+      "ceiling": 53,
       "sources": [
         "https://www.law.cornell.edu/cfr/text/14/appendix-G_to_part_417",
         "https://en.wikipedia.org/wiki/Launch_commit_criteria"
       ]
+    },
+    "learning": {
+      "nearby": 114,
+      "launched": 91,
+      "weatherScrub": 9,
+      "technicalOrOther": 2,
+      "unknownNoLaunch": 12,
+      "pageProxy": 80,
+      "weatherOnlyLaunchRate": 91
     }
   },
-  "updatedAt": "2026-12-20T16:55:45-06:00",
+  "updatedAt": "2026-12-21T09:11:57-06:00",
   "history": [
     {
       "t": 1797278428626,
@@ -5303,6 +5312,14 @@
       "spacex": 45,
       "stageSepPOpen": 0.099,
       "stageSepPAny": 0.11766
+    },
+    {
+      "t": 1797865917799,
+      "percent": 53,
+      "proxyPercent": 80,
+      "spacex": null,
+      "stageSepPOpen": 0.5,
+      "stageSepPAny": 0.64526
     }
   ],
   "spacexSunday": {
@@ -5311,5 +5328,14 @@
     "postedLabel": "11:57 AM Central",
     "url": "https://x.com/SpaceX/status/2134709791477952657",
     "text": "Teams are monitoring weather conditions which are currently 45% favorable for liftoff"
+  },
+  "display": {
+    "mikeExplain": "For Monday's 3:00 PM launch, SpaceX has not posted a weather chance for Monday, so the blend starts from the weather model's chance of at least one good hour in the window, 65%. That is then replaced by how often Florida Falcon 9 and Falcon Heavy launches actually went when their weather forecast was about the same, which gives 80%. Starship has too few past attempts, so Falcon is the stand-in. That 80% is then capped by the published launch weather rules: pad wind, lightning, thick cloud through freezing temperatures, and upper-level winds. The strictest rule right now is thick cloud through freezing temperatures, with a 47% chance of being violated, so the chance that rule is clear is 53%. The prediction cannot be higher than that, so Mike's prediction is 53%. That ceiling is a choice, not a published formula. SpaceX has not posted a weather chance for Monday, so Sunday's 45% is not used. Past Falcon windows are also kept as learning points, including launches where weather was a concern and launches where weather was not an issue. Technical scrubs are kept separate. Among nearby past forecasts, leaving technical scrubs and unknown no-launches out, 91% launched. This is a prediction for fun, not an official forecast.",
+    "forecastText": "Monday's launch window is 3:00 to 4:15 PM Central. At the launch site, at 3:00 PM the forecast is mostly sunny, about 69 degrees, with wind from the east 5 mph, and at 4:00 PM it is sunny, about 68 degrees, with wind from the east 5 mph.",
+    "forecastOdds": "The weather model's chance of good weather is 50% when the window opens, and 65% for at least one good hour before 4:15 PM. For watching, it gives a 100% chance of a good view.",
+    "forecastRules": "Chance each weather rule is a problem during the window: pad winds 0%, wind gusts 0%, rain 1%, lightning 0%, thick cloud 47%, visibility 0%, upper-level winds 6%. Thick cloud is the main concern. The weather model calls its confidence moderate.",
+    "forecastFrom": "Forecast from the weather model update at 9:04 AM Central, Monday.",
+    "status": "Monday forecast from the weather model update at 9:04 AM Central, Monday.",
+    "plain": "For Monday's 3:00 PM window, the weather model's chance at window open is 50%."
   }
 }
