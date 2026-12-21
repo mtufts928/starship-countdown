@@ -631,12 +631,14 @@
         bBox.classList.remove("passed");
         bLabel.textContent = "Booster catch" + heldWord;
         bTime.textContent = hms(boosterAt - now);
+        bWhen.hidden = false;
         bWhen.textContent = "Planned " + ctWhen(boosterAt) + ", about 6 and a half minutes after liftoff.";
       } else {
         bBox.classList.add("passed");
         bLabel.textContent = "Booster catch";
         bTime.textContent = "00:00:00";
-        bWhen.textContent = "The planned booster catch time, " + ctWhen(boosterAt) + ", has passed.";
+        bWhen.textContent = "";
+        bWhen.hidden = true;
       }
       const sBox = document.getElementById("shipClock");
       const sLabel = document.getElementById("shipLabel");
