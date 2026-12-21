@@ -371,6 +371,7 @@
       <p class="label">Time until launch</p>
       <div id="countdown"><span class="cdgrp"><span class="cddig" id="cdH">--</span><span class="cdunit">Hours</span></span><span class="cdsep">:</span><span class="cdgrp"><span class="cddig" id="cdM">--</span><span class="cdunit">Minutes</span></span><span class="cdsep">:</span><span class="cdgrp"><span class="cddig" id="cdS">--</span><span class="cdunit">Seconds</span></span></div>
       <p id="caption">Counting down to Monday, Dec 21, 3:00 PM Central</p>
+      <p class="updatesstate" id="holdNote" hidden></p>
       <div class="catchclock" id="catchClock">
         <p class="label" id="catchLabel">Time until booster catch</p>
         <p class="clock" id="catchTime">--:--:--</p>
@@ -482,6 +483,7 @@
     let launchOpen = NEXT_OPEN;
     let launchDay = "2026-12-21";
     let captionText = "";
+    let holdInfo = null;
     let points = [];
 
     function pad(n) { return String(n).padStart(2, "0"); }
@@ -512,21 +514,23 @@
       if (!box) return;
       const now = Date.now();
       const ct = predsData && predsData.catchTarget ? predsData.catchTarget : null;
-      const baseLiftoff = (ct && ct.liftoffUtc && !Number.isNaN(Date.parse(ct.liftoffUtc))) ? Date.parse(ct.liftoffUtc) : OPEN;
+      const holdTarget = (holdInfo && holdInfo.state === "retargeted" && holdInfo.targetUtc && !Number.isNaN(Date.parse(holdInfo.targetUtc))) ? Date.parse(holdInfo.targetUtc) : null;
+      const baseLiftoff = (ct && ct.liftoffUtc && !Number.isNaN(Date.parse(ct.liftoffUtc))) ? Date.parse(ct.liftoffUtc) : (holdTarget != null ? holdTarget : OPEN);
       const boosterAt = (ct && ct.boosterCatchUtc && !Number.isNaN(Date.parse(ct.boosterCatchUtc))) ? Date.parse(ct.boosterCatchUtc) : (baseLiftoff + BOOSTER_CATCH_AFTER_MS);
       const shipAt = (ct && ct.shipCatchUtc && !Number.isNaN(Date.parse(ct.shipCatchUtc))) ? Date.parse(ct.shipCatchUtc) : (baseLiftoff + SHIP_CATCH_AFTER_MS);
-      const basisNote = (ct && ct.liftoffSource) ? ("Based on liftoff time (" + ct.liftoffSource + ").") : "This assumes liftoff at the start of the window.";
+      const basisNote = (ct && ct.liftoffSource) ? ("Based on liftoff time (" + ct.liftoffSource + ").") : (holdTarget != null ? ("Based on the new target liftoff time" + (holdInfo.source ? " from " + holdInfo.source : "") + ".") : "This assumes liftoff at the start of the window.");
+      const heldNote = (holdInfo && holdInfo.state === "held" && !ct) ? " Countdown hold reported; this time stays planned until a new launch time is posted." : "";
       const label = document.getElementById("catchLabel");
       const time = document.getElementById("catchTime");
       const when = document.getElementById("catchWhen");
       if (now < boosterAt) {
         label.textContent = "Time until booster catch";
         time.textContent = hms(boosterAt - now);
-        when.textContent = "Planned " + ctWhen(boosterAt) + ", about 6 and a half minutes after liftoff. " + basisNote;
+        when.textContent = "Planned " + ctWhen(boosterAt) + ", about 6 and a half minutes after liftoff. " + basisNote + heldNote;
       } else if (now < shipAt) {
         label.textContent = "Time until Starship return catch";
         time.textContent = hms(shipAt - now);
-        when.textContent = "This clock starts once the booster is back. Planned ship catch " + ctWhen(shipAt) + ", about 22 and a half hours after liftoff. " + (ct ? basisNote : "This assumes liftoff at the start of the window, and that the booster was brought back.");
+        when.textContent = "This clock starts once the booster is back. Planned ship catch " + ctWhen(shipAt) + ", about 22 and a half hours after liftoff. " + (ct ? basisNote : (holdTarget != null ? basisNote + " It also assumes the booster was brought back." : "This assumes liftoff at the start of the window, and that the booster was brought back.")) + heldNote;
       } else {
         label.textContent = "Starship return catch";
         time.textContent = "00:00:00";
@@ -537,7 +541,8 @@
     function tick() {
       const now = Date.now();
       const caption = document.getElementById("caption");
-      const label = document.querySelector(".label");
+      const label = document.querySelector(".hero .label");
+      if (label) label.textContent = (holdInfo && holdInfo.state === "held" && !(predsData && predsData.catchTarget)) ? "Time until launch (countdown hold reported)" : "Time until launch";
       if (updatesOff) {
         showClock(hms(launchOpen - now));
         caption.hidden = false;
@@ -569,6 +574,38 @@
       const time = new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" }).format(new Date(ms));
       return "Counting down to " + weekday + ", " + month + " " + day + ", " + time + " Central";
     }
+    function applyHold(preds) {
+      // Countdown hold handling: a reported new target moves the launch clock; a hold with no new time is only marked.
+      const h = preds && preds.countdownHold ? preds.countdownHold : null;
+      const launched = Boolean(preds && preds.catchTarget);
+      holdInfo = (!launched && h && (h.state === "held" || h.state === "retargeted")) ? h : null;
+      if (holdInfo && holdInfo.state === "retargeted") {
+        const t = holdInfo.targetUtc ? Date.parse(holdInfo.targetUtc) : NaN;
+        if (!Number.isNaN(t)) {
+          launchOpen = t;
+          captionText = captionFor(t).replace("Counting down to", "Counting down to the new target,");
+        } else {
+          holdInfo = null;
+        }
+      } else if (!holdInfo || holdInfo.state !== "retargeted") {
+        if (captionText) captionText = captionFor(launchOpen);
+      }
+      const note = document.getElementById("holdNote");
+      if (note) {
+        if (holdInfo && holdInfo.note) {
+          note.hidden = false;
+          note.textContent = holdInfo.note;
+        } else {
+          note.hidden = true;
+          note.textContent = "";
+        }
+      }
+      const cap = document.getElementById("caption");
+      if (cap && captionText) cap.textContent = captionText;
+      tick();
+      tickCatch();
+    }
+
     function applyLaunch(latest) {
       const iso = latest && latest.config && latest.config.windowOpenUTC;
       const ms = iso ? Date.parse(iso) : NaN;
@@ -1285,6 +1322,7 @@
           }
         }
         predsData = preds;
+        applyHold(preds);
         points = hist.points || [];
         curve = (latest.charts && latest.charts.goCurve) || [];
         if (isCatchMode(preds)) {
