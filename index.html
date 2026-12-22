@@ -104,6 +104,7 @@
       align-items: flex-start;
     }
     #countdown[hidden] { display: none; }
+    #chart[hidden] { display: none; }
     .cdgrp {
       display: inline-flex;
       flex-direction: column;
@@ -520,7 +521,7 @@
         <p class="factortrend">StageSep checks each hour against its launch weather rules, and its "thick cloud / ceiling" rule counts low and mid cloud. Mike's prediction uses the same kinds of forecasts, fetched directly, plus balloon and pilot reports, and its thick-cloud rule looks only at cloud that can reach freezing air aloft. Neither uses the other's number.</p>
         <p class="factortrend" id="compareNow"></p>
       </div>
-      <div class="objective">
+      <div class="objective" id="missionObjectives">
         <p class="objlabel">Mission objectives</p>
         <p class="objnote">These are the goals of the flight itself, not the weather.</p>
         <p class="objmain">The main goal is a double catch: bring both the Super Heavy booster and the Starship back to the launch tower and catch them. If both catches work, it would be the first time both stages of an orbital rocket are recovered.</p>
@@ -607,8 +608,13 @@
     }
     let updatesOff = false;
 
-    const BOOSTER_CATCH_AFTER_MS = (6 * 60 + 29) * 1000;
-    const SHIP_CATCH_AFTER_MS = (22 * 3600 + 32 * 60 + 9) * 1000;
+    let BOOSTER_CATCH_AFTER_MS = (6 * 60 + 29) * 1000;
+    let SHIP_CATCH_AFTER_MS = (22 * 3600 + 32 * 60 + 9) * 1000;
+    let missionData = null;
+    // A new flight is on the page: clocks, title and objectives come from mission.json.
+    function newFlightOnPage() { return Boolean(missionData && missionData.clocksFromMission); }
+    // New flight with no launch date/time announced yet: clocks show TBD.
+    function missionTbd() { return newFlightOnPage() && !(missionData.windowOpenUtc && !Number.isNaN(Date.parse(missionData.windowOpenUtc))); }
     function ctWhen(ms) {
       const tz = "America/Chicago";
       const weekday = new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "long" }).format(new Date(ms));
@@ -620,8 +626,24 @@
     function tickCatch() {
       const box = document.getElementById("catchClock");
       if (!box) return;
+      if (newFlightOnPage() && (missionTbd() || missionData.boosterCatchAfterSec == null || missionData.shipCatchAfterSec == null)) {
+        const noTimeline = !missionTbd();
+        for (const [pre, name] of [["booster", "Booster catch"], ["ship", "Starship catch"]]) {
+          document.getElementById(pre + "Clock").classList.remove("passed");
+          document.getElementById(pre + "Label").textContent = name;
+          document.getElementById(pre + "Time").textContent = "TBD";
+          const w = document.getElementById(pre + "When");
+          w.hidden = false;
+          w.textContent = missionTbd() ? "Not announced yet." : "Mission timeline not published yet.";
+        }
+        const bs = document.getElementById("catchBasis");
+        if (bs && (missionTbd() || noTimeline)) { bs.hidden = true; bs.textContent = ""; }
+        // Catch clocks stay TBD until SpaceX publishes this flight's timeline (no borrowed Flight 16 offsets).
+        showFlightOutcome();
+        return;
+      }
       const now = Date.now();
-      const ct = predsData && predsData.catchTarget ? predsData.catchTarget : null;
+      const ct = (predsData && predsData.catchTarget && !newFlightOnPage()) ? predsData.catchTarget : null;
       const holdTarget = (holdInfo && holdInfo.state === "retargeted" && holdInfo.targetUtc && !Number.isNaN(Date.parse(holdInfo.targetUtc))) ? Date.parse(holdInfo.targetUtc) : null;
       const baseLiftoff = (ct && ct.liftoffUtc && !Number.isNaN(Date.parse(ct.liftoffUtc))) ? Date.parse(ct.liftoffUtc) : (holdTarget != null ? holdTarget : launchOpen);
       const boosterAt = (ct && ct.boosterCatchUtc && !Number.isNaN(Date.parse(ct.boosterCatchUtc))) ? Date.parse(ct.boosterCatchUtc) : (baseLiftoff + BOOSTER_CATCH_AFTER_MS);
@@ -678,6 +700,26 @@
     }
 
     function showFlightOutcome() {
+      if (newFlightOnPage()) {
+        const o = missionData.outcome || null;
+        const lw = document.getElementById("launchSuccessWord");
+        const cd = document.getElementById("countdown");
+        const bt = document.getElementById("boosterTime");
+        const st = document.getElementById("shipTime");
+        const launchOk = Boolean(o && o.launchSuccessful);
+        if (lw) lw.hidden = !launchOk;
+        if (cd) cd.hidden = launchOk;
+        if (bt) { if (o && o.boosterCatchSuccessful) { bt.textContent = "Successful"; bt.classList.add("successword"); } else bt.classList.remove("successword"); }
+        if (st) {
+          if (o && o.shipCatchSuccessful) {
+            st.textContent = "Successful"; st.classList.add("successword");
+            const swn = document.getElementById("shipWhen");
+            const ac = o.shipCatchUtc ? Date.parse(o.shipCatchUtc) : NaN;
+            if (swn && !Number.isNaN(ac)) { swn.textContent = "Caught " + ctWhen(Math.round(ac / 60000) * 60000) + "."; swn.hidden = false; }
+          } else st.classList.remove("successword");
+        }
+        return;
+      }
       const outcome = predsData && predsData.flightOutcome;
       const liftoff = predsData && predsData.catchTarget && predsData.catchTarget.liftoffUtc;
       const outcomeLift = outcome && outcome.liftoffUtc ? Date.parse(outcome.liftoffUtc) : NaN;
@@ -729,13 +771,22 @@
       const now = Date.now();
       const caption = document.getElementById("caption");
       const label = document.getElementById("launchLabel");
+      if (missionTbd()) {
+        if (label) label.textContent = "Time until launch";
+        for (const id of ["cdH", "cdM", "cdS"]) { const e = document.getElementById(id); if (e) e.textContent = "TBD"; }
+        if (caption) {
+          caption.hidden = false;
+          caption.textContent = missionData.launchDateNote || "Launch date and time not announced yet.";
+        }
+        return;
+      }
       const held = holdInfo && holdInfo.state === "held" && !(predsData && predsData.catchTarget);
       const passed = now >= launchOpen;
       if (label) label.textContent = passed ? "Launch" : (held ? "Time until launch (countdown hold reported)" : "Time until launch");
       showClock(hms(launchOpen - now));
       if (caption) {
         caption.hidden = false;
-        const actualLift = (predsData && predsData.catchTarget && predsData.catchTarget.liftoffUtc) ? Date.parse(predsData.catchTarget.liftoffUtc) : NaN;
+        const actualLift = (predsData && predsData.catchTarget && predsData.catchTarget.liftoffUtc && !newFlightOnPage()) ? Date.parse(predsData.catchTarget.liftoffUtc) : ((newFlightOnPage() && missionData.liftoffUtc) ? Date.parse(missionData.liftoffUtc) : NaN);
         if (passed && !Number.isNaN(actualLift)) {
           // Round the recorded liftoff to the nearest minute for the caption.
           const rounded = Math.round(actualLift / 60000) * 60000;
@@ -769,7 +820,7 @@
     function applyHold(preds) {
       // Countdown hold handling: a reported new target moves the launch clock; a hold with no new time is only marked.
       const h = preds && preds.countdownHold ? preds.countdownHold : null;
-      const launched = Boolean(preds && preds.catchTarget);
+      const launched = Boolean(preds && preds.catchTarget) && !newFlightOnPage();
       holdInfo = (!launched && h && (h.state === "held" || h.state === "retargeted")) ? h : null;
       if (holdInfo && holdInfo.state === "retargeted") {
         const t = holdInfo.targetUtc ? Date.parse(holdInfo.targetUtc) : NaN;
@@ -802,6 +853,80 @@
       // Use the announced liftoff target only while it belongs to this window; a later launch falls back to its window open.
       if (PLANNED_LIFTOFF >= windowOpenMs && PLANNED_LIFTOFF < windowOpenMs + 75 * 60 * 1000 && Math.abs(windowOpenMs - NEXT_OPEN) < 1000) return PLANNED_LIFTOFF;
       return windowOpenMs;
+    }
+
+
+    function applyMission(m) {
+      // Mission data from mission.json (written by the no-AI next-flight watcher).
+      missionData = (m && typeof m === "object") ? m : null;
+      if (!missionData) return;
+      const md = missionData;
+      if (md.title) document.title = md.title;
+      const kicker = document.querySelector(".kicker");
+      if (kicker && md.flightLabel) kicker.textContent = (md.siteLabel || "Starbase") + " · " + md.flightLabel;
+      renderObjectives(md.objectives);
+      if (!md.clocksFromMission) return;
+      const open = md.windowOpenUtc ? Date.parse(md.windowOpenUtc) : NaN;
+      if (!Number.isNaN(open)) {
+        OPEN = open;
+        const close = md.windowCloseUtc ? Date.parse(md.windowCloseUtc) : NaN;
+        CLOSE = Number.isNaN(close) ? open + 75 * 60 * 1000 : close;
+        const planned = md.plannedLiftoffUtc ? Date.parse(md.plannedLiftoffUtc) : NaN;
+        launchOpen = Number.isNaN(planned) ? open : planned;
+        launchDay = ctDay(open);
+        captionText = captionFor(launchOpen);
+      }
+      if (md.boosterCatchAfterSec != null) BOOSTER_CATCH_AFTER_MS = Number(md.boosterCatchAfterSec) * 1000;
+      if (md.shipCatchAfterSec != null) SHIP_CATCH_AFTER_MS = Number(md.shipCatchAfterSec) * 1000;
+      applyNewFlightPredictions();
+    }
+
+    function renderObjectives(o) {
+      const box = document.getElementById("missionObjectives");
+      if (!box || !o) return;
+      const p = (cls, html) => "<p class=\"" + cls + "\">" + html + "</p>";
+      let html = p("objlabel", "Mission objectives");
+      if (o.note) html += p("objnote", o.note);
+      if (o.main) html += p("objmain", o.main);
+      if (o.whyHtml) html += p("objwhy", o.whyHtml);
+      for (const t of (o.more || [])) html += p("objmore", t);
+      if (Array.isArray(o.list) && o.list.length) html += "<ul class=\"objlist\">" + o.list.map((li) => "<li>" + li + "</li>").join("") + "</ul>";
+      for (const t of (o.after || [])) html += p("objmore", t);
+      if (o.sourcesHtml) html += p("objsrc", o.sourcesHtml);
+      box.innerHTML = html;
+    }
+
+    function applyNewFlightPredictions() {
+      // Standing rule (Mike, Dec 21, 2026): once the page is set up for the next launch, no wording
+      // about the previous launch stays under the predictions or the countdown clock.
+      // Weather predictions stay off until the no-AI weather checker starts for the new flight
+      // (mission.json weatherPredictionsOn). The scoreboard is separate and is not touched.
+      if (!newFlightOnPage() || missionData.weatherPredictionsOn) return;
+      const fl = missionData.flightLabel || "the next flight";
+      const set = (id, text, hide) => { const e = document.getElementById(id); if (!e) return; if (text != null) e.textContent = text; if (hide != null) e.hidden = hide; };
+      set("catchPredNote", "", true);
+      set("predTitle", "Weather prediction for liftoff");
+      for (const id of ["spacexPct", "aiPct", "pOpen"]) { const e = document.getElementById(id); if (e) { e.textContent = "—"; e.classList.remove("noreport"); } }
+      for (const id of ["topMeterSx", "topMeterMike", "topMeterOrig"]) { const e = document.getElementById(id); if (e) { e.style.width = "0%"; if (e.parentElement) e.parentElement.style.visibility = "hidden"; } }
+      for (const id of ["spacexAge", "mikeAge", "weatherAge", "mikeTrend", "trend", "mikeAtLabel", "ssAtLabel"]) set(id, "", true);
+      set("winSub", null, true);
+      set("holdNote", "", true);
+      const msg = "Weather predictions for " + fl + " start closer to launch.";
+      set("factorHeading", "Weather factors");
+      const fl2 = document.getElementById("factorList");
+      if (fl2) fl2.innerHTML = "<li>" + msg + "</li>";
+      set("factorTrend", "", true);
+      set("compareBox", null, true);
+      // The chart would still show the previous flight's bars.
+      { const c = document.getElementById("chart"); if (c) c.setAttribute("hidden", ""); } // svg ignores the .hidden property
+      set("chartHeading", "Mike's prediction, plus the forecast");
+      set("forecastHeading", "Forecast for the launch");
+      set("forecastText", msg);
+      for (const id of ["forecastOdds", "forecastRules", "forecastFrom"]) set(id, "");
+      set("status", "", true);
+      set("spacexNote", "SpaceX has not posted a weather chance for " + fl + ".");
+      set("aiNote", msg);
+      set("plain", msg);
     }
 
     function applyLaunch(latest) {
@@ -1546,15 +1671,17 @@
 
     async function load() {
       try {
-        const [a, b, c, auto] = await Promise.all([
+        const [a, b, c, auto, mf] = await Promise.all([
           fetch("latest.json?t=" + Date.now(), { cache: "no-store" }),
           fetch("history.json?t=" + Date.now(), { cache: "no-store" }),
           fetch("predictions.json?t=" + Date.now(), { cache: "no-store" }),
-          fetch("automation.json?t=" + Date.now(), { cache: "no-store" })
+          fetch("automation.json?t=" + Date.now(), { cache: "no-store" }),
+          fetch("mission.json?t=" + Date.now(), { cache: "no-store" })
         ]);
         if (!a.ok || !b.ok) throw new Error("missing");
         const latest = await a.json();
         applyLaunch(latest);
+        if (mf && mf.ok) { try { applyMission(await mf.json()); } catch (e) {} }
         const hist = await b.json();
         const preds = c.ok ? await c.json() : null;
         const stateEl = document.getElementById("updatesState");
@@ -1635,6 +1762,7 @@
         showFactors(latest, preds);
         showCompare(preds);
         rememberAges(latest, preds);
+        if (newFlightOnPage()) { tick(); tickCatch(); }
         {
           // Show the StageSep update line once: only in #status if it differs from the forecast block's line.
           const st = document.getElementById("status");
@@ -1644,6 +1772,7 @@
           st.textContent = dup ? "" : stText;
           st.hidden = dup;
         }
+        applyNewFlightPredictions();
       } catch (e) {
         document.getElementById("plain").textContent = "The weather odds could not be loaded. The countdown still works.";
       }
