@@ -1474,7 +1474,34 @@
         if (!atEl || !box) return;
         const w = preds && preds.ai && preds.ai.window;
         const main = preds && preds.ai && preds.ai.percent != null ? Math.round(preds.ai.percent) : null;
-        if (catchMode || !w || main == null || w.windowPercent == null) {
+        // Mike, Dec 22, 2026: in the Starship catch phase, show Mike's prediction like liftoff:
+        // the current percent (big number) and the percent at catch time (under it).
+        if (catchMode) {
+          const cur = preds && preds.ai && preds.ai.current;
+          const ct = preds && preds.catchTarget;
+          if (main == null || !cur || cur.percent == null) {
+            atEl.hidden = true; box.hidden = true; return;
+          }
+          let catchLabel = (preds.ai.catchTimeLabel) || "";
+          if (!catchLabel && ct && ct.shipCatchUtc && !Number.isNaN(Date.parse(ct.shipCatchUtc))) {
+            catchLabel = new Date(ct.shipCatchUtc).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" }) + " CT";
+          }
+          ai.textContent = Math.round(cur.percent) + "%";
+          const curW = Math.round(cur.percent) + "%";
+          const mmc = document.getElementById("meterMike");
+          const mmnc = document.getElementById("meterMikeN");
+          const tmkc = document.getElementById("topMeterMike");
+          if (mmc) mmc.style.width = curW;
+          if (tmkc) tmkc.style.width = curW;
+          if (mmnc) mmnc.textContent = curW;
+          atEl.textContent = "current" + (cur.hourLabel ? " (" + cur.hourLabel.replace(/ CT$/, "") + " CT)" : "");
+          document.getElementById("winLabel").textContent = "At catch time" + (catchLabel ? " " + catchLabel : "");
+          document.getElementById("winPct").textContent = main + "%";
+          document.getElementById("winAdds").textContent = "";
+          atEl.hidden = false; box.hidden = false;
+          return;
+        }
+        if (!w || main == null || w.windowPercent == null) {
           atEl.hidden = true; box.hidden = true; return;
         }
         const win = Math.max(main, Math.round(w.windowPercent));
