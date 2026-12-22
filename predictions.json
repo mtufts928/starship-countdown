@@ -6581,23 +6581,23 @@
     "text": "Teams are monitoring weather conditions which are currently 45% favorable for liftoff"
   },
   "display": {
-    "mikeExplain": "Mike's prediction for the Starship catch (Tuesday, Dec 22, 1:46 PM Central) is 85%. This uses dedicated ship-catch weather rules, worked out from public weather models and real observations for the planned ship catch. SpaceX does not publish weather limits for a tower catch, so the limits are best-guess limits: tower gusts about 30 knots, sustained tower winds about 25 knots, upper-level winds on descent about 150 knots. It does not use StageSep's output or SpaceX's percentage. Right now the chance that each rule is a problem at catch time is: tower wind gusts 11%, sustained tower winds 2%, upper-level winds on descent 1%, rain and visibility at the pad 1%, lightning and electrified clouds 1%. Upper-level winds on descent are judged against a looser limit than the winds a rocket faces while climbing. The lightning rule counts storm energy only when mid-level cloud or rain is forecast, not low cloud near the ground. Observations checked: nearby airport reports show sustained winds up to 20 knots and gusts up to 29 knots. Treat this number as an estimate for fun, not an official SpaceX forecast.",
-    "forecastText": "The planned Starship catch is Tuesday, Dec 22, 1:46 PM Central. At Starbase, around 1:46 PM the NWS forecast is sunny, about 76 degrees, with wind from the south at 18 mph, and around 2:46 PM it is sunny, about 77 degrees, with wind from the south at 17 mph.",
+    "mikeExplain": "Mike's prediction for the Starship catch (Tuesday, Dec 22, 1:50 PM Central) is 85%. This uses dedicated ship-catch weather rules, worked out from public weather models and real observations for the planned ship catch. SpaceX does not publish weather limits for a tower catch, so the limits are best-guess limits: tower gusts about 30 knots, sustained tower winds about 25 knots, upper-level winds on descent about 150 knots. It does not use StageSep's output or SpaceX's percentage. Right now the chance that each rule is a problem at catch time is: tower wind gusts 11%, sustained tower winds 2%, upper-level winds on descent 1%, rain and visibility at the pad 1%, lightning and electrified clouds 1%. Upper-level winds on descent are judged against a looser limit than the winds a rocket faces while climbing. The lightning rule counts storm energy only when mid-level cloud or rain is forecast, not low cloud near the ground. Observations checked: nearby airport reports show sustained winds up to 20 knots and gusts up to 29 knots. Treat this number as an estimate for fun, not an official SpaceX forecast.",
+    "forecastText": "The planned Starship catch is Tuesday, Dec 22, 1:50 PM Central. At Starbase, around 1:50 PM the NWS forecast is sunny, about 76 degrees, with wind from the south at 18 mph, and around 2:46 PM it is sunny, about 77 degrees, with wind from the south at 17 mph.",
     "forecastOdds": "StageSep's weather chance at the Starship catch moment (1:45 PM CT) is 93%. StageSep assessed it at 1:24 PM CT. It is StageSep's own number, shown separately from Mike's prediction and SpaceX. Source: stagesep.com/launch-probability; additional details and graphics are on StageSep's site.",
     "forecastRules": "Mike's prediction (dedicated ship-catch weather rules, with best-guess limits since SpaceX does not publish catch weather limits) puts the chance each rule is a problem at: tower wind gusts 11%, sustained tower winds 2%, upper-level winds on descent 1%, rain and visibility at the pad 1%, lightning and electrified clouds 1%.",
     "forecastFrom": "Ship catch weather update at 1:26 PM Central, Tuesday.",
     "status": "Ship catch weather update at 1:26 PM Central, Tuesday.",
-    "plain": "For the Starship catch (Tuesday, Dec 22, 1:46 PM Central), Mike's independent prediction is 85%, using dedicated ship-catch weather rules, with best-guess limits since SpaceX has not published catch weather limits."
+    "plain": "For the Starship catch (Tuesday, Dec 22, 1:50 PM Central), Mike's independent prediction is 85%, using dedicated ship-catch weather rules, with best-guess limits since SpaceX has not published catch weather limits."
   },
   "phase": "ship_catch",
   "catchTarget": {
     "liftoffUtc": "2026-12-21T21:13:57+00:00",
-    "liftoffSource": "Launch Library 2",
+    "liftoffSource": "SpaceX deorbit burn / live broadcast (~1:50 PM CT)",
     "boosterCatchUtc": "2026-12-21T21:20:26+00:00",
-    "shipCatchUtc": "2026-12-22T19:46:06+00:00",
-    "windowOpenUtc": "2026-12-22T19:16:06+00:00",
-    "windowCloseUtc": "2026-12-22T20:16:06+00:00",
-    "label": "Tuesday, Dec 22, 1:46 PM Central"
+    "shipCatchUtc": "2026-12-22T19:50:00+00:00",
+    "windowOpenUtc": "2026-12-22T19:20:00+00:00",
+    "windowCloseUtc": "2026-12-22T20:20:00+00:00",
+    "label": "Tuesday, Dec 22, 1:50 PM Central"
   },
   "stageSep": {
     "percent": 93,
