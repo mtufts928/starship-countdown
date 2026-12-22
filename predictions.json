@@ -6614,12 +6614,12 @@
   "phase": "ship_catch",
   "catchTarget": {
     "liftoffUtc": "2026-12-21T21:13:57+00:00",
-    "liftoffSource": "Launch Library 2",
+    "liftoffSource": "Launch Library 2 / SpaceX",
     "boosterCatchUtc": "2026-12-21T21:20:26+00:00",
-    "shipCatchUtc": "2026-12-22T19:50:00+00:00",
-    "windowOpenUtc": "2026-12-22T19:20:00+00:00",
-    "windowCloseUtc": "2026-12-22T20:20:00+00:00",
-    "label": "Tuesday, Dec 22, 1:50 PM Central"
+    "shipCatchUtc": "2026-12-22T19:46:57+00:00",
+    "windowOpenUtc": "2026-12-22T19:16:57+00:00",
+    "windowCloseUtc": "2026-12-22T20:16:57+00:00",
+    "label": "Tuesday, Dec 22, 1:47 PM Central"
   },
   "stageSep": {
     "percent": 93,
@@ -6676,6 +6676,8 @@
     "liftoffUtc": "2026-12-21T21:13:56+00:00",
     "launchSuccessful": true,
     "boosterCatchSuccessful": true,
-    "source": "Mike, Dec 21, 2026: Starship launched and the booster was caught."
+    "source": "SpaceX & Mike, Dec 21-22, 2026: Starship launched, booster caught, and Starship caught at 1:46:57 PM CT.",
+    "shipCatchSuccessful": true,
+    "shipCatchUtc": "2026-12-22T19:46:57+00:00"
   }
 }

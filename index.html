@@ -685,11 +685,14 @@
       const sameFlight = Boolean(outcome && liftoff && !Number.isNaN(outcomeLift) && !Number.isNaN(catchLift) && Math.abs(outcomeLift - catchLift) <= 15 * 60 * 1000);
       const launchOk = Boolean(sameFlight && outcome.launchSuccessful);
       const boosterOk = Boolean(sameFlight && outcome.boosterCatchSuccessful);
+      const shipOk = Boolean(sameFlight && outcome.shipCatchSuccessful);
       const launchLine = document.getElementById("launchSuccess");
       const boosterLine = document.getElementById("boosterSuccess");
       const launchWord = document.getElementById("launchSuccessWord");
       const countdown = document.getElementById("countdown");
       const boosterTime = document.getElementById("boosterTime");
+      const shipTime = document.getElementById("shipTime");
+      const shipWhen = document.getElementById("shipWhen");
       // Finished clocks are replaced by the word Successful. The lines underneath would repeat it.
       if (launchLine) launchLine.hidden = true;
       if (boosterLine) boosterLine.hidden = true;
@@ -700,6 +703,23 @@
         boosterTime.classList.add("successword");
       } else if (boosterTime) {
         boosterTime.classList.remove("successword");
+      }
+      if (shipTime && shipOk) {
+        shipTime.textContent = "Successful";
+        shipTime.classList.add("successword");
+        if (shipWhen) {
+          const actualCatch = outcome.shipCatchUtc ? Date.parse(outcome.shipCatchUtc) : (predsData && predsData.catchTarget && predsData.catchTarget.shipCatchUtc ? Date.parse(predsData.catchTarget.shipCatchUtc) : NaN);
+          if (!Number.isNaN(actualCatch)) {
+            const rounded = Math.round(actualCatch / 60000) * 60000;
+            shipWhen.textContent = "Caught " + ctWhen(rounded) + ".";
+            shipWhen.hidden = false;
+          } else {
+            shipWhen.textContent = "";
+            shipWhen.hidden = true;
+          }
+        }
+      } else if (shipTime) {
+        shipTime.classList.remove("successword");
       }
     }
 
