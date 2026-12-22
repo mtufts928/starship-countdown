@@ -1406,7 +1406,7 @@
         if (catchMode) {
           const lbl = (preds && preds.catchTarget && preds.catchTarget.label) ? preds.catchTarget.label : "Starship catch";
           banner.hidden = false;
-          banner.textContent = "Starship catch weather (" + lbl + ") · Best guess using launch weather rules (SpaceX does not publish catch weather limits)";
+          banner.textContent = "Starship catch weather (" + lbl + ") · Dedicated ship-catch weather rules, best-guess limits (SpaceX does not publish catch weather limits)";
         } else {
           banner.hidden = true;
           banner.textContent = "";
@@ -1415,7 +1415,7 @@
       const pt = document.getElementById("predTitle");
       if (pt) pt.textContent = catchMode ? "Weather prediction for the Starship catch" : "Weather prediction for liftoff";
       const fh = document.getElementById("factorHeading");
-      if (fh) fh.textContent = catchMode ? "Weather factors Mike's prediction is watching for the ship catch (best guess using launch rules)" : "Weather factors Mike's prediction is watching";
+      if (fh) fh.textContent = catchMode ? "Weather factors Mike's prediction is watching for the ship catch (dedicated ship-catch rules)" : "Weather factors Mike's prediction is watching";
       const ch = document.getElementById("chartHeading");
       if (ch) ch.textContent = catchMode ? "Mike's ship-catch prediction, plus the forecast" : "Mike's prediction today, plus the forecast";
       const cg = document.getElementById("chartGoalHelp");
