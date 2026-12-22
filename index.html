@@ -677,7 +677,11 @@
     function showFlightOutcome() {
       const outcome = predsData && predsData.flightOutcome;
       const liftoff = predsData && predsData.catchTarget && predsData.catchTarget.liftoffUtc;
-      const sameFlight = Boolean(outcome && liftoff && outcome.liftoffUtc === liftoff);
+      const outcomeLift = outcome && outcome.liftoffUtc ? Date.parse(outcome.liftoffUtc) : NaN;
+      const catchLift = liftoff ? Date.parse(liftoff) : NaN;
+      // A later liftoff-time correction can move the catch clock by seconds. Keep Successful
+      // for this flight unless the recorded liftoff is a different attempt.
+      const sameFlight = Boolean(outcome && liftoff && !Number.isNaN(outcomeLift) && !Number.isNaN(catchLift) && Math.abs(outcomeLift - catchLift) <= 15 * 60 * 1000);
       const launchOk = Boolean(sameFlight && outcome.launchSuccessful);
       const boosterOk = Boolean(sameFlight && outcome.boosterCatchSuccessful);
       const launchLine = document.getElementById("launchSuccess");
