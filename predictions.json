@@ -4,7 +4,7 @@
     "note": "SpaceX has not posted a weather chance for the Starship catch."
   },
   "ai": {
-    "percent": 43,
+    "percent": 44,
     "method": "Independent ship-catch estimate: launch weather rules computed from public weather models and observations for the planned ship catch window. SpaceX does not publish catch weather limits, so using launch weather rules is a best guess. Does not use StageSep or SpaceX.",
     "weatherModelPercent": null,
     "stageSepPOpen": null,
@@ -24,12 +24,12 @@
         {
           "id": "lightning",
           "label": "Lightning and electrified clouds",
-          "violation": 0.1311
+          "violation": 0.1175
         },
         {
           "id": "cloudDeck",
           "label": "Thick cloud reaching freezing air aloft",
-          "violation": 0.0222
+          "violation": 0.01
         },
         {
           "id": "padWind",
@@ -44,20 +44,20 @@
       ],
       "strictest": "upperWind",
       "strictestViolation": 0.487,
-      "ceiling": 43,
+      "ceiling": 44,
       "sources": [
         "https://www.law.cornell.edu/cfr/text/14/appendix-G_to_part_417",
         "https://en.wikipedia.org/wiki/Launch_commit_criteria"
       ]
     },
     "independentDetail": {
-      "percent": 43,
+      "percent": 44,
       "rules": {
         "padWind": 0.01,
         "precip": 0.01,
-        "lightning": 0.1311,
+        "lightning": 0.1175,
         "upperWind": 0.487,
-        "cloudDeck": 0.0222
+        "cloudDeck": 0.01
       },
       "cloudForecastPart": 0.0422,
       "cloudParts": {
@@ -68,9 +68,10 @@
       },
       "stabilityAdd": 0.014,
       "previousRunSwing": 14,
-      "observationAdjust": -0.02,
+      "observationAdjust": -0.04,
       "observationNotes": [
-        "balloon found no moist layer in freezing air aloft"
+        "balloon found no moist layer in freezing air aloft",
+        "pilot reported cloud tops at 2,800 ft, far below the freezing level aloft"
       ],
       "balloon": {
         "stamp": "26122212",
@@ -79,56 +80,62 @@
         "thick2": 0,
         "thick4": 0
       },
-      "pilotReports": [],
+      "pilotReports": [
+        {
+          "raw": "CRP UA /OV HRL/TM 1257/FL004/TP B752/SK BASE 005 BCN TOPS 028",
+          "atLabel": "6:57 AM CT",
+          "topFt": 2800
+        }
+      ],
       "jetMph": 103,
       "hrrr": {
-        "runUTC": "2026-12-22T12:00:00+00:00",
+        "runUTC": "2026-12-22T13:00:00+00:00",
         "open": {
-          "cape": 722.5,
-          "low": 15.8,
+          "cape": 732.5,
+          "low": 22.5,
           "mid": 0.0,
           "high": 0.0
         },
         "plus1": {
-          "cape": 765.0,
-          "low": 9.8,
+          "cape": 812.5,
+          "low": 10.2,
           "mid": 0.0,
           "high": 0.0
         }
       },
       "sources": {
-        "nwsGrid": "2026-12-22T13:18:12+00:00",
+        "nwsGrid": "2026-12-22T14:18:12+00:00",
         "deterministic": [
           "ecmwf_ifs025",
           "gfs_seamless",
           "icon_seamless"
         ],
-        "hrrr": "2026-12-22T12:00:00+00:00"
+        "hrrr": "2026-12-22T13:00:00+00:00"
       },
       "failed": [],
-      "computedAt": "2026-12-22T07:23:59-06:00",
+      "computedAt": "2026-12-22T08:27:24-06:00",
       "independent": true,
       "usesStageSepOutput": false,
       "usesSpaceX": false
     },
     "note": "Best guess for the Starship catch, using the launch weather rules since SpaceX does not publish catch weather limits. Independent of StageSep and SpaceX.",
     "current": {
-      "percent": 77,
-      "hourUtc": "2026-12-22T13:00:00+00:00",
-      "hourLabel": "7:00 AM CT",
+      "percent": 80,
+      "hourUtc": "2026-12-22T14:00:00+00:00",
+      "hourLabel": "8:00 AM CT",
       "rules": {
         "padWind": 0.01,
         "precip": 0.0233,
-        "lightning": 0.1063,
+        "lightning": 0.1318,
         "upperWind": 0.01,
-        "cloudDeck": 0.1054
+        "cloudDeck": 0.0428
       },
-      "computedAt": "2026-12-22T07:24:12-06:00",
+      "computedAt": "2026-12-22T08:27:46-06:00",
       "method": "Mike's independent estimate for the current hour, same launch weather rules as the catch-time figure. Independent of StageSep and SpaceX."
     },
     "catchTimeLabel": "1:46 PM CT"
   },
-  "updatedAt": "2026-12-22T07:23:59-06:00",
+  "updatedAt": "2026-12-22T08:27:24-06:00",
   "history": [
     {
       "t": 1797278428626,
@@ -6266,6 +6273,28 @@
       "predictionBeforeObservations": 42,
       "observationPoints": 1,
       "currentPercent": 77
+    },
+    {
+      "t": 1797949644238,
+      "phase": "ship_catch",
+      "percent": 44,
+      "shownPercent": 44,
+      "spacex": null,
+      "stageSepPOpen": 0.92,
+      "stageSepPAny": 0.92,
+      "stageSepGeneratedAtMs": 1797949463283,
+      "criteria": {
+        "padWind": 0.01,
+        "precip": 0.01,
+        "lightning": 0.1175,
+        "upperWind": 0.487,
+        "cloudDeck": 0.01
+      },
+      "independent": true,
+      "stageSepCriteria": null,
+      "predictionBeforeObservations": 42,
+      "observationPoints": 2,
+      "currentPercent": 80
     }
   ],
   "spacexSunday": {
@@ -6276,13 +6305,13 @@
     "text": "Teams are monitoring weather conditions which are currently 45% favorable for liftoff"
   },
   "display": {
-    "mikeExplain": "Mike's prediction for the Starship catch (Tuesday, Dec 22, 1:46 PM Central) is 43%. Best guess: SpaceX does not publish weather limits for a tower catch, so this uses the same launch weather rules computed for the planned ship catch window from public weather models and real observations. It does not use StageSep's output or SpaceX's percentage. Right now the chance that each rule is a problem at catch time is: thick cloud reaching freezing air aloft 2%, upper-level winds 49%, lightning 13%, pad winds 1%, rain 1%. For thick cloud, it looks at cloud in the middle and high layers, where cloud can reach freezing air aloft, not at low cloud near the ground. The 6:00 AM CT Brownsville balloon put the freezing level aloft near 12,903 ft. Observations checked for cloud in freezing air aloft: balloon found no moist layer in freezing air aloft. Treat this number as an estimate for fun, not an official SpaceX forecast.",
+    "mikeExplain": "Mike's prediction for the Starship catch (Tuesday, Dec 22, 1:46 PM Central) is 44%. Best guess: SpaceX does not publish weather limits for a tower catch, so this uses the same launch weather rules computed for the planned ship catch window from public weather models and real observations. It does not use StageSep's output or SpaceX's percentage. Right now the chance that each rule is a problem at catch time is: thick cloud reaching freezing air aloft 1%, upper-level winds 49%, lightning 12%, pad winds 1%, rain 1%. For thick cloud, it looks at cloud in the middle and high layers, where cloud can reach freezing air aloft, not at low cloud near the ground. The 6:00 AM CT Brownsville balloon put the freezing level aloft near 12,903 ft. Observations checked for cloud in freezing air aloft: balloon found no moist layer in freezing air aloft; pilot reported cloud tops at 2,800 ft, far below the freezing level aloft. Treat this number as an estimate for fun, not an official SpaceX forecast.",
     "forecastText": "The planned Starship catch is Tuesday, Dec 22, 1:46 PM Central. At Starbase, around 1:46 PM the NWS forecast is sunny, about 76 degrees, with wind from the south at 20 mph, and around 2:46 PM it is sunny, about 77 degrees, with wind from the south at 18 mph.",
-    "forecastOdds": "StageSep does not publish a separate weather forecast for the Starship catch.",
-    "forecastRules": "Mike's prediction (using launch weather rules as a best guess for the catch window) puts the chance each rule is a problem at: thick cloud reaching freezing air aloft 2%, upper-level winds 49%, lightning 13%, pad winds 1%, rain 1%.",
-    "forecastFrom": "Ship catch weather update at 7:23 AM Central, Tuesday.",
-    "status": "Ship catch weather update at 7:23 AM Central, Tuesday.",
-    "plain": "For the Starship catch (Tuesday, Dec 22, 1:46 PM Central), Mike's independent prediction is 43%, using the launch weather rules as a best guess since SpaceX has not published catch weather limits."
+    "forecastOdds": "StageSep's weather chance at the Starship catch moment (1:45 PM CT) is 92%. StageSep assessed it at 8:24 AM CT. It is StageSep's own number, shown separately from Mike's prediction and SpaceX. Source: stagesep.com/launch-probability; additional details and graphics are on StageSep's site.",
+    "forecastRules": "Mike's prediction (using launch weather rules as a best guess for the catch window) puts the chance each rule is a problem at: thick cloud reaching freezing air aloft 1%, upper-level winds 49%, lightning 12%, pad winds 1%, rain 1%.",
+    "forecastFrom": "Ship catch weather update at 8:27 AM Central, Tuesday.",
+    "status": "Ship catch weather update at 8:27 AM Central, Tuesday.",
+    "plain": "For the Starship catch (Tuesday, Dec 22, 1:46 PM Central), Mike's independent prediction is 44%, using the launch weather rules as a best guess since SpaceX has not published catch weather limits."
   },
   "phase": "ship_catch",
   "catchTarget": {
@@ -6295,11 +6324,52 @@
     "label": "Tuesday, Dec 22, 1:46 PM Central"
   },
   "stageSep": {
-    "percent": null,
-    "note": "StageSep does not publish a separate weather forecast for the Starship catch."
+    "percent": 92,
+    "pAtCatch": 0.92,
+    "generatedAtMs": 1797949463283,
+    "generatedLabel": "8:24 AM CT",
+    "catchUtc": "2026-12-22T19:45:47Z",
+    "catchLabel": "1:45 PM CT",
+    "status": "in-flight",
+    "confidence": "HIGH",
+    "tPlus": "22:31:51",
+    "criteria": [
+      {
+        "id": "catchGust",
+        "label": "Tower wind gusts",
+        "violation": 0.052
+      },
+      {
+        "id": "catchWind",
+        "label": "Tower winds (sustained)",
+        "violation": 0.039
+      },
+      {
+        "id": "lightning",
+        "label": "Lightning / electrified clouds",
+        "violation": 0.013
+      },
+      {
+        "id": "descentWind",
+        "label": "Upper-level winds (descent)",
+        "violation": 0.009
+      },
+      {
+        "id": "catchRain",
+        "label": "Rain intensity",
+        "violation": 0.007
+      }
+    ],
+    "summary": "Starship Flight 16 ship catch (T+22:31:51 after liftoff; catch at 2026-12-22T19:45:47Z): weather-GO probability 92% at the catch moment, assessed 2026-12-22T14:24Z.",
+    "note": "StageSep's weather chance at the Starship catch moment (1:45 PM CT) is 92%. StageSep assessed it at 8:24 AM CT.",
+    "sourceUrl": "https://stagesep.com/public/launch/latest.json",
+    "detailUrl": "https://stagesep.com/launch-probability/data/landing/index.json",
+    "attribution": "StageSep (stagesep.com/launch-probability); additional details and graphics are on StageSep's site.",
+    "lowPercent": 92,
+    "highPercent": 92
   },
   "spacexWatch": {
-    "checkedAt": "2026-12-22T07:23:46-06:00",
+    "checkedAt": "2026-12-22T08:27:01-06:00",
     "status": "launched",
     "evidence": "Launch Library 2 status: Launch in Flight (net 2026-12-21T21:13:57Z)",
     "cmsUrl": "https://www.spacex.com/launches/starship-flight-16"

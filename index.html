@@ -473,6 +473,7 @@
         <div>
           <p class="who">StageSep</p>
           <p class="num" id="pOpen">—</p>
+          <p class="subwhen" id="ssAtLabel" hidden></p>
           <div class="topmeter" aria-hidden="true"><div class="topfill orig" id="topMeterOrig"></div></div>
           <p class="ageline" id="weatherAge"></p>
           <p class="trendline" id="trend"></p>
@@ -1558,18 +1559,35 @@
         points = hist.points || [];
         curve = (latest.charts && latest.charts.goCurve) || [];
         if (isCatchMode(preds)) {
-          document.getElementById("pOpen").textContent = "—";
+          // Mike, Dec 22, 2026: StageSep's own Starship catch prediction, shown next to Mike's
+          // prediction. Read from predictions.json "stageSep" (written by the no-AI checker).
+          const ssc = preds && preds.stageSep ? preds.stageSep : null;
+          const hasSs = Boolean(ssc && ssc.percent != null);
+          const ssPct = hasSs ? Math.round(ssc.percent) : null;
+          const pOpenEl = document.getElementById("pOpen");
+          pOpenEl.textContent = hasSs ? ssPct + "%" : "—";
+          pOpenEl.classList.toggle("noreport", !hasSs);
           const mo = document.getElementById("meterOrig");
           const mon = document.getElementById("meterOrigN");
-          if (mo) mo.style.width = "0%";
+          if (mo) mo.style.width = hasSs ? ssPct + "%" : "0%";
           const tmo = document.getElementById("topMeterOrig");
-          if (tmo) tmo.style.width = "0%";
-          if (mon) mon.textContent = "—";
+          if (tmo) {
+            tmo.style.width = hasSs ? ssPct + "%" : "0%";
+            if (tmo.parentElement) tmo.parentElement.style.visibility = hasSs ? "" : "hidden";
+          }
+          if (mon) mon.textContent = hasSs ? ssPct + "%" : "—";
+          const ssAt = document.getElementById("ssAtLabel");
+          if (ssAt) {
+            ssAt.textContent = hasSs ? (ssc.catchLabel ? "at " + ssc.catchLabel : "at catch time") : "";
+            ssAt.hidden = !hasSs;
+          }
           const trend = document.getElementById("trend");
           if (trend) trend.innerHTML = "";
           const wa = document.getElementById("weatherAge");
-          if (wa) wa.textContent = "No catch forecast";
+          if (wa && !hasSs) wa.textContent = "No catch forecast";
         } else {
+          const ssAtOff = document.getElementById("ssAtLabel");
+          if (ssAtOff) { ssAtOff.hidden = true; ssAtOff.textContent = ""; }
           const pct = (preds && preds.ai && preds.ai.weatherModelPercent != null)
             ? Math.round(preds.ai.weatherModelPercent)
             : Math.round(latest.go.pOpen * 100);
@@ -1641,9 +1659,11 @@
       if (isCatchMode(preds)) {
         const mt = preds && preds.updatedAt ? Date.parse(preds.updatedAt) : NaN;
         if (!Number.isNaN(mt)) ageTimes.mike = mt;
+        const ssc = preds && preds.stageSep ? preds.stageSep : null;
+        if (ssc && ssc.percent != null && ssc.generatedAtMs) ageTimes.weather = ssc.generatedAtMs;
         paintAges();
         const wa = document.getElementById("weatherAge");
-        if (wa) wa.textContent = "No catch forecast";
+        if (wa && !(ssc && ssc.percent != null)) wa.textContent = "No catch forecast";
         return;
       }
       // Age is how old the prediction's inputs are, not when this page last checked.
