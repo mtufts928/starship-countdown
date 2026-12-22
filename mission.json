@@ -1,0 +1,38 @@
+{
+  "note": "Mission data for the public Starship countdown page. Written by the no-AI next-flight watcher (/workspace/starship-countdown-refresh/next_flight_watch.py). index.html reads it for the title, flight label, mission objectives, and (for a new flight) the clocks.",
+  "flightNumber": 16,
+  "title": "Starship Flight 16",
+  "flightLabel": "Flight 16",
+  "siteLabel": "Starbase",
+  "state": "complete",
+  "clocksFromMission": false,
+  "windowOpenUtc": "2026-12-21T21:00:00Z",
+  "windowCloseUtc": "2026-12-21T22:15:00Z",
+  "plannedLiftoffUtc": "2026-12-21T21:10:00Z",
+  "boosterCatchAfterSec": 389,
+  "shipCatchAfterSec": 81129,
+  "objectives": {
+    "note": "These are the goals of the flight itself, not the weather.",
+    "main": "The main goal is a double catch: bring both the Super Heavy booster and the Starship back to the launch tower and catch them. If both catches work, it would be the first time both stages of an orbital rocket are recovered.",
+    "whyHtml": "<span class=\"objwhylabel\">Why it matters:</span> a caught booster and ship can fly again instead of being thrown away. Recovering both stages on the same flight is the step toward a fully reusable orbital rocket.",
+    "more": [
+      "The booster catch is planned about 6 and a half minutes after liftoff. The ship is planned to deploy 24 Starlink satellites, stay up for more than 21 hours, and come back for its own catch about 22 and a half hours after liftoff, around 1:46 PM Central on Tuesday, based on the liftoff at about 3:14 PM Central today.",
+      "That double catch is the headline, but this flight has several other objectives:"
+    ],
+    "list": [
+      "Get the booster back. On the last flight the boostback burn ended early because the booster ran low on fuel, so this time the main engines shut off about one second earlier and more fuel is held back for the return. <span class=\"objwhy\"><span class=\"objwhylabel\">Why it matters:</span> catching the booster shows that extra fuel was enough to get it home, and the booster catch is half of the double catch.</span>",
+      "Deploy 24 Starlink V3 satellites. <span class=\"objwhy\"><span class=\"objwhylabel\">Why it matters:</span> this is the paying job of the flight. SpaceX says each Starlink V3 satellite adds 1 terabit of capacity to the network, which is meant to raise capacity and user speeds.</span>",
+      "Check the heat shield. It has improved tiles, plus a few test spots, and three of the Starlink satellites carry cameras to photograph it. That inspection helps decide whether the ship can come back over land. <span class=\"objwhy\"><span class=\"objwhylabel\">Why it matters:</span> the heat shield is what keeps the ship from burning up on reentry, so those photos help decide whether it is safe to bring the ship back over land.</span>",
+      "Try a strip of stainless-steel blankets along the side of the ship, to see how that material holds up during reentry and when the tower arms catch it. <span class=\"objwhy\"><span class=\"objwhylabel\">Why it matters:</span> this tests whether that material can take the heat of reentry and then the squeeze of the tower arms.</span>",
+      "Pass the health checks along the way. The ship only goes to orbit, and only comes back to the launch site, if the team decides it is healthy enough. <span class=\"objwhy\"><span class=\"objwhylabel\">Why it matters:</span> these checks are the safety gate for bringing the ship back over land. The last checkpoint decides between a catch at Starbase and a splashdown in the North Pacific.</span>"
+    ],
+    "after": [
+      "Best guess, not a SpaceX rule: weather at Starbase probably matters for the ship catch too. SpaceX says the ship comes back over land only if the team decides it is healthy enough, and it does not publish weather limits for the catch. The last checkpoint, about 20 hours 38 minutes after liftoff, decides whether the ship comes back for a catch or splashes down in the North Pacific. The FAA's lightning rules cover returns from space as well as launches, so a storm near Starbase could be a reason to skip the catch. Strong or gusty wind would also make a tower catch harder. If the weather there turns bad before that decision, our guess is that SpaceX is more likely to send the ship to an ocean splashdown than to try the catch."
+    ],
+    "sourcesHtml": "From <a href=\"https://www.spacex.com/launches/starship-flight-16\">SpaceX's Flight 16 page</a> and <a href=\"https://www.nasaspaceflight.com/2026/12/starship-flight-16-catch-ship-booster/\">NASASpaceflight</a>."
+  },
+  "nextFlightWatch": {
+    "lookingFor": "next Starship flight after Flight 16",
+    "status": "waiting for real upcoming mission info"
+  }
+}
